@@ -306,3 +306,4 @@ def render(frames, events, out, css_w, css_h, out_w, out_h, z, master=False):
         ff.stdin.close()
         if ff.wait():
             raise RuntimeError("ffmpeg couldn't write the zoomed video")
+    return path

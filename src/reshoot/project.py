@@ -194,6 +194,8 @@ def export(a):
     # the whole task that worked.
     if not report.get('ok'):
         raise ValueError(f'run {report["id"]} did not finish, so its files are not a working demo: export a run that worked')
+    if report.get('mode') == 'view-preview':
+        raise ValueError('Save the tried recording view and record a fresh final before exporting it.')
     if report.get('mode') == 'partial-preview':
         raise ValueError(f'run {report["id"]} was recorded from one step on, so it is not the whole task: export a full run')
     from reshoot.review import exports

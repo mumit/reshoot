@@ -10,8 +10,12 @@ Do not push, publish, accept demonstration media or recruit outside users.
 - [x] Capture: delayed controls and one bounded action-readiness budget.
       Seven targeted browser checks pass, including delayed attachment, missing
       and ambiguous controls, blocked actions and cumulative readiness timeout.
-- [ ] Readability: correction beside findings, destination inspection, reversible
+- [x] Readability: correction beside findings, destination inspection, reversible
       recording-view preview and measured camera-zoom geometry.
+      Complete-task trial and stale/apply/Undo guards passed; 48 focused fast
+      checks pass. The studio trial plays, saves and undoes in a headless browser
+      with no page errors or mobile overflow. Rebuilt and inspected the visual
+      gallery and encoded samples. Trial artifacts remain under ignored takes/.
 - [ ] Repeatability: demo auth, environment references, initial-state checks,
       reset diagnostics and two consecutive checked runs.
 - [ ] Proof: editable intended outcomes beside exact checks and retained checks.

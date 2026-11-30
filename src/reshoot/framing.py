@@ -148,6 +148,42 @@ def recording(project, size, expected=None):
     save_many({config: (''.join(lines), config_module.read)}, before)
 
 
+def trial(project, ident=None, binding=None):
+    """A separately captured recording view; never replaces latest or accepted."""
+    from reshoot import journey, review
+    config = (Path(project) if Path(project).suffix == '.toml' else Path(project) / 'reshoot.toml').resolve()
+    folder = config.parent / 'takes' / 'view-previews'
+    if ident is not None and (not isinstance(ident, str) or not re.fullmatch(r'[0-9a-f]{32}', ident)):
+        raise ValueError('Choose a recording-view preview.')
+    if ident is not None and (not isinstance(binding, str) or not re.fullmatch(r'[0-9a-f]{64}', binding)):
+        raise ValueError('Reload the recording-view preview before using it.')
+    paths = [folder / ident] if ident else sorted(folder.glob('*/run.json'), key=lambda p: p.stat().st_mtime, reverse=True)
+    for path in paths:
+        root, report = review.read(path)
+        if report.get('mode') != 'view-preview' or not report.get('ok'):
+            continue
+        token = review.binding(root, report)
+        if binding is not None and binding != token:
+            raise ValueError('The recording-view preview changed. Try it again.')
+        changes = journey.changed(report.get('inputs', {}).get('render_state'), journey.snapshot(config))
+        if set(changes) - {'input', 'capture_asset'}:
+            if ident:
+                raise ValueError('The project changed since this view was tried. Try the view again.')
+            continue
+        videos = [name for name in review.exports(root, report) if name.endswith('.mp4')]
+        if videos:
+            name = videos[0]
+            poster = str(Path(name).with_suffix('.poster.png'))
+            named = {row['path']: row['sha256'] for row in report['files']}
+            return {'id': report['id'], 'binding': token, 'size': report['recording_view'], 'path': name,
+                    'sha256': named[name], 'poster': poster if poster in named else None,
+                    'poster_sha256': named.get(poster),
+                    'root': root, 'checks': report.get('expectations_count', 0)}
+    if ident:
+        raise ValueError('This recording view has no successful preview.')
+    return None
+
+
 def main(a):
     from reshoot import review
     if a.operation == 'check':

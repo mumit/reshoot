@@ -197,8 +197,9 @@ only changes how text size is judged. Measured here:
 | crop | 640 px | 15.6 px | 32.2 px |
 | crop-right | 390 px | 10.8 px | 19.6 px |
 
-These are hints, not proof of readability; look at zoomed, iframe or canvas
-text yourself. See [destination framing](studio.md#fit-an-export-to-where-its-shown),
+These are hints, not proof of readability. Fresh zoomed recordings include
+camera measurements at sampled result holds; inspect iframe, canvas and
+unmeasured text yourself. See [destination framing](studio.md#fit-an-export-to-where-its-shown),
 or run `reshoot frame check demo/latest`.
 
 ## GIF size
@@ -207,8 +208,8 @@ or run `reshoot frame check demo/latest`.
 
 | Width | File |
 |---|---|
-| 800 wide (the default) | 333 KB |
-| 640 wide | 236 KB |
+| 800 wide (the default) | 327 KB |
+| 640 wide | 228 KB |
 
 ## Sound
 

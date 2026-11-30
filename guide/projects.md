@@ -134,6 +134,10 @@ It is scanned with the video. A preview with `--from` makes none.
 
 ### Actions
 
+To try another recording size before saving it, run
+`reshoot preview demo/reshoot.toml --view-size 640x480@2`. Its files stay under
+`takes/view-previews/`, separately from the project's current recording.
+
 | `type` | Fields | Does |
 |---|---|---|
 | `click` | `target` | Glides the cursor there and clicks |

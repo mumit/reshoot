@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-cjfLuhtcDnCFigeNDzibrhfsHVkpFAHL0l2miYAKDiA='; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-RPgeerFqVS5Ft1Lo6Ussn2J8OQZ1ew9nTz4oZnIqP60='; base-uri 'none'; form-action 'none'; connect-src 'none'">
 <meta name="referrer" content="no-referrer"><title>Save and find a note</title><style>
 :root { color-scheme:light dark; --bg:#f5f3ee; --panel:#fff; --ink:#202225; --muted:#565e67; --accent:#2847ba; --line:#cbd1da }
 @media(prefers-color-scheme:dark) { :root { --bg:#111316; --panel:#1c2026; --ink:#f4f5f8; --muted:#b4bdca; --accent:#acbaff; --line:#465160 } }
@@ -36,6 +36,8 @@ a { color:var(--accent) } .pill { border:1px solid var(--line); border-radius:99
       else link.removeAttribute('aria-current');
     });
     status.textContent = `Step ${current + 1} of ${steps.length}`;
+    // The address names the step shown, so a reload stays on it; replacing it keeps Back leaving the tour.
+    if (location.hash !== `#step-${current + 1}`) { try { history.replaceState(null, '', `#step-${current + 1}`); } catch {} }
     if (focus) { steps[current].querySelector('h2').focus({preventScroll: true}); window.scrollTo({top: 0, behavior: 'instant'}); }
   };
   const fromHash = () => {

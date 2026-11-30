@@ -21,6 +21,7 @@ Commands that edit a project take `--project demo`.
 | `reshoot create --resume --directory demo` | Continues a paused creation or retries its preview |
 | `reshoot init demo` | Writes the notes project; never overwrites |
 | `reshoot init demo --url URL` | Writes a draft for your app |
+| `reshoot preview CONFIG --view-size 640x480@2` | Tries a view with the complete task and checks, without changing saved files or `latest`; inspect it, save with `frame record`, then make a fresh recording |
 | `reshoot status demo` | Shows saved project state and the next action without recording; `--json` for structured output |
 | `reshoot doctor --config CONFIG` | Checks tools and detectors |
 | `reshoot doctor --config CONFIG --probe` | Also tries encoding, browser capture and OCR on made-up input; `--json` for structured output |

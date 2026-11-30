@@ -5,7 +5,7 @@ description: Record a web page or web app acting out a storyboard in headless Ch
 
 # Record a web take
 
-`reshoot web STORYBOARD OUT.mp4` opens the page in headless Chrome, plays the beats and writes `OUT.mp4` (60 fps, at the page size times the pixel ratio: 1280x720@1.5 gives 1920x1080), plus `OUT.beats.json` for cutting, `OUT.assets.json` listing every image and media URL for check-privacy, and `OUT.events.json` with each action and caption. Only the page is captured, so nothing else on the screen can show. In a project, `reshoot preview reshoot.toml` records every take smaller and faster.
+`reshoot web STORYBOARD OUT.mp4` records only the headless page at 60 fps. Page size times pixel ratio gives the encoded size. Sidecars retain beat times (`.beats.json`), image/media URLs (`.assets.json`) and action/caption events (`.events.json`). Scan outputs and assets for privacy. `reshoot preview CONFIG` records project takes smaller and faster.
 
 ## Steps
 
@@ -30,12 +30,13 @@ Use a schema-version-1 TOML storyboard for new takes, with named `[[beat]]` entr
 - **Recorded `fallbacks`** are alternative ways to find a control. They only suggest a repair; replay never swaps them in by itself. After a missing-control failure, `reshoot repair RUN` shows the suggestion, `--apply` rechecks and applies it, and `--pick` lets the owner choose the control. Then record a fresh preview.
 - **`recording_issue`** marks a step the recorder couldn't replay. Write its actions and remove the field; never delete the step to make a recording pass.
 - **`reshoot preview CONFIG --from BEAT`** replays the earlier beats without recording, then records from that beat. A partial preview skips the edit and scan and never replaces a final.
+- **Try a viewport:** `reshoot preview CONFIG --view-size 640x480@2` checks the complete task separately. Inspect, save with `reshoot frame record --size 640x480@2 --project demo`, then record again. Trials leave `latest` unchanged and cannot be accepted/exported.
 
 Narration, docs screenshots and tours are set with `reshoot audio`, `reshoot screenshot` and `reshoot tour` (see `--help`). Narration changes need a fresh recording. A screenshot or tour step must come from a beat with passing result checks: never replace a missing check with a standalone screenshot. Keep every action, expected result and scan source intact.
 
 ## Zoom on clicks
 
-With `zoom = true` (`ZOOM = True` in Python, or `--zoom`), the view moves in on what's clicked or typed. It's worked out after recording, from where each action happened and from the frames: it stays while the next action is in view, and moves out for an action far away, a quiet spell, a new caption, or a sizeable change outside the view. A target as wide as the page isn't zoomed. Its settings: `scale` 1.8 (the most it enlarges), `lead` 0.7 s, `hold` 1.0 s, `quiet` 4 s, `show` 1 s, and `watch` (on) to look at frames for changes. Zoomed text stays sharp, captions are drawn after the zoom, and processing takes about 2.5 times the take's length.
+`zoom = true` (`ZOOM = True` in Python, or `--zoom`) follows clicks and typing after capture. It widens for distant actions, quiet spells, new captions and changes outside the view. Page-wide targets stay wide. Captions are drawn after zoom. Inspect the finished frames for hidden results. [Zoom settings and examples](../../guide/look.md#auto-zoom) cover depth, lead, holds and change watching.
 
 ## Python storyboards
 

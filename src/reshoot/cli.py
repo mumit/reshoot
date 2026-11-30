@@ -212,6 +212,7 @@ def main(argv=None):
     p.add_argument('--from', dest='from_beat', metavar='BEAT',
                    help='replay setup and earlier beats without recording them, then record from BEAT; skips the edit '
                    'and scan')
+    p.add_argument('--view-size', metavar='SIZE', help='try a recording viewport without changing the project or latest run; this separate preview cannot be accepted')
     p.set_defaults(run=run.preview)
     from reshoot import skills
     p = sub.add_parser('skills', help='install the reshoot-demo, reshoot-refresh and reshoot-review skills in a project',

@@ -181,9 +181,10 @@ ACTION_LABELS = {
     'recut': 'Re-cut', 'repair': 'Repair control', 'demonstrate': 'Show changed actions',
     'audition': 'Audition saved line', 'edit': 'Edit the project', 'accept': 'Accept this recording',
     'cancel': 'Cancel update',
+    'view': 'Try recording view',
 }
-RECORDING_ACTIONS = {'update', 'run', 'preview', 'from', 'recut', 'repair', 'demonstrate'}
-CREATION_BLOCKS = {'update', 'run', 'preview', 'from', 'recut'}
+RECORDING_ACTIONS = {'update', 'run', 'preview', 'from', 'recut', 'repair', 'demonstrate', 'view'}
+CREATION_BLOCKS = {'update', 'run', 'preview', 'from', 'recut', 'view'}
 
 
 def permissions(*, creating=False, tools=None, session=None, job=None, has_run=False,

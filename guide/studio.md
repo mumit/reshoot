@@ -143,6 +143,13 @@ Choose **Save framing**, then **Update preview**. **Inspect at viewing size**
 shows the export at that width, with hints about small text or a bad crop. If the app's text is too small, **Recording
 view** records again at a compact or portrait size; a step may then need repair.
 
+Beside a small-app-text hint, choose **Try a narrower recording view**. It replays
+the complete task and checks at the new size without changing your saved view or
+current recording. Watch **Tried recording view**, then choose **Use this
+recording view** to save it. Undo restores the old view. Choose **Update preview**
+to record the saved project, then make a fresh final. A trial cannot be accepted
+or exported as the finished demo.
+
 ## Balance the sound
 
 In **Audio**, choose a **Voice** and a **Music track**.
@@ -246,6 +253,7 @@ Run `reshoot recut demo/latest` or `reshoot preview demo/reshoot.toml` after.
 | Your cut | `reshoot sequence list`, `sequence range 1 --from add --through search` |
 | Framing | `reshoot frame set 1 --fit crop --x 50 --view-width 390`, `frame check demo/latest` |
 | Recording view | `reshoot frame record --size 640x480@2` |
+| Try a narrower recording view | `reshoot preview demo/reshoot.toml --view-size 640x480@2` |
 | Audio | `reshoot audio set --beat search --text '...'`, `audio audition search` |
 | Screenshots | `reshoot screenshot set search-result --beat search --alt '...'` |
 | Clickable tour | `reshoot tour create --title '...'`, `tour set 1 --text '...'` |

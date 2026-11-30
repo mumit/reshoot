@@ -251,7 +251,22 @@ def main(a):
     from reshoot.journey import snapshot
     render_state = snapshot(path)
     from reshoot.config import prepare
-    shoot = prepare(path)
+    view_size = getattr(a, 'view_size', None)
+    if view_size:
+        from reshoot.web import parse_size
+        parse_size(view_size)
+        if getattr(a, 'from_beat', None) or os.environ.get('RESHOOT_FROM_BEAT') or getattr(a, 'source', None):
+            raise ValueError('Try a recording view with the complete task, without --from or a re-cut.')
+        from reshoot.config import read
+        draft, _ = read(path)
+        if not draft.get('schema_version') or not any(str(t.get('web', '')).endswith('.toml') for t in draft.get('take', [])):
+            raise ValueError('Trying a recording view needs a versioned TOML browser project.')
+    shoot = prepare(path, view_preview=True) if view_size else prepare(path)
+    if view_size:
+        take = next((t for t in shoot.get('take', []) if str(t.get('web', '')).endswith('.toml')), None)
+        if not take or not shoot.get('schema_version'):
+            raise ValueError('Trying a recording view needs a versioned TOML browser project.')
+        take['size'] = view_size
     if getattr(a, 'full', False):
         if 'check' not in shoot:
             raise SystemExit(f'--full scans the exports, but {describe(path)} has no [check]')
@@ -321,6 +336,8 @@ def main(a):
     timeout = shoot.get('timeout', 600)
     report.update(id=shoot.get('_run_id') or __import__('uuid').uuid4().hex, exports=shoot.get('_exports', {}),
                   mode='partial-preview' if os.environ.get('RESHOOT_FROM_BEAT') else 'preview' if os.environ.get('RESHOOT_PREVIEW') else 'final')
+    if view_size:
+        report.update(mode='view-preview', recording_view=view_size)
     if source:
         report['mode'] = source_report.get('mode', 'final')
     # Quiet runs keep each stage's output in the run folder and print only the result.
@@ -487,6 +504,11 @@ def main(a):
     folder = shown(path.parent) or '.'
     finished = shlex.quote(shown(root))
     change = '  change it    reshoot studio ' + shlex.quote(folder)
+    if view_size:
+        print('\nRecording-view trial: the saved project and latest run are unchanged.\n'
+              f'  use view     reshoot frame record --size {shlex.quote(view_size)} --project {shlex.quote(shown(path))}\n'
+              f'  then         reshoot preview {shlex.quote(shown(path))}')
+        return
     if preview:
         print(f'\nThis is a preview, smaller and quicker than a final. Watch it, then:\n'
               f'  record final reshoot run {shlex.quote(shown(a.config))}\n{change}')
@@ -522,6 +544,8 @@ def recut(a):
     [caption] look. The new run keeps that recording's result checks."""
     from reshoot.review import read
     source_root, source_report = read(a.run_path)
+    if source_report.get('mode') == 'view-preview':
+        raise ValueError('Save the tried recording view and record the project before re-cutting.')
     if source_report.get('record'):
         raise ValueError('this is a run record without its media; re-cut the run itself, under takes/runs/')
     if not source_report.get('ok'):

@@ -8,6 +8,10 @@ change project files or commands.
 
 ### Added
 
+- **Try a narrower recording view** replays the complete task in a separate
+  preview before changing the project. Inspect it, then save the view with Undo
+  support and record again. The CLI equivalent is `preview --view-size SIZE`.
+  View trials never replace the current run and cannot be accepted or exported.
 - `reshoot status PROJECT` shows the saved browser project's next action,
   last successful recording, latest failure and saved-history recovery without
   recording or changing files. `--json` lists available actions and reasons.
@@ -18,6 +22,9 @@ change project files or commands.
 
 ### Changed
 
+- Fresh zoomed browser recordings measure app text and checked-result bounds
+  through the camera at each sampled result hold, including a hint when zoom
+  clips a result. Older zoomed takes still require visual inspection.
 - The studio checks the recording tools even after a successful recording.
   If one is missing, its headline says so, though you can still review and
   download earlier recordings.

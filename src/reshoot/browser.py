@@ -414,7 +414,10 @@ async def capture(board, a, frames, out, metadata, spoken):
         for row in shown]}, indent=2))
     clean = out.with_suffix('.clean.mp4')
     if z:
-        zoom.render(frames, events, clean, w, h, int(w*dpr)//2*2, int(h*dpr)//2*2, z, master=True)
+        cameras = zoom.render(frames, events, clean, w, h, int(w*dpr)//2*2, int(h*dpr)//2*2, z, master=True)
+        for beat in metadata['beats']:
+            at = beat['end'] - min(.05, (beat['end'] - beat['start']) / 4)
+            beat['layout']['camera'] = list(cameras[min(len(cameras) - 1, max(0, int(at * zoom.FPS)))])
     else:
         web.encode(frames, clean, size=f'{int(w*dpr)//2*2}:{int(h*dpr)//2*2}', master=True)
     captions.draw(out, board, a.storyboard)

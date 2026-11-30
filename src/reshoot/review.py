@@ -404,6 +404,8 @@ def accept(a):
 
 def acceptable(root, report, preview=False):
     """Refuse what no one can accept: a record, a failed run or scan, or a preview unless asked for."""
+    if report.get('mode') == 'view-preview':
+        raise ValueError('This is a recording-view trial. Save the view and record a fresh final before accepting.')
     if report.get('record'):
         raise ValueError('this is a run record without its media; accept the run itself')
     if not report.get('ok') or policy(root).get('status') == 'error':

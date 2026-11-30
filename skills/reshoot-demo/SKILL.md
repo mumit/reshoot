@@ -54,13 +54,14 @@ after applying. See [step demonstrations](https://github.com/mumit/reshoot/blob/
 
 ## Write a native macOS project
 
-Save a brief, a capture recipe and an edit script in a demo folder. `reshoot window --list` finds the exact demo window; `reshoot window APP NEW_TAKE.mov --id ID -s SECONDS` records it. Check Screen Recording permission for the command's host. The window command does not operate controls: drive the app with app-specific automation or the owner's hands. Look up the ID each take and use new output paths. Versioned projects support web and VHS only, so do not invent a run manifest, overlay or result checks. Export with `reshoot edit EDIT.toml NEW_TAKE.mov`, using numeric cuts and a GIF export profile, or a Python edit. This route needs no supporting plugin skills.
+Save a brief, capture recipe and edit script in a demo folder. Check Screen Recording permission. Use `reshoot window --list`, then `reshoot window APP NEW_TAKE.mov --id ID -s SECONDS` with a fresh ID and output each take. Drive only the demo app with app-specific automation or the owner's hands. Native capture has no overlay or result checks; versioned projects support web/VHS only. Export with `reshoot edit EDIT.toml NEW_TAKE.mov`. See [native capture](https://github.com/mumit/reshoot/blob/main/guide/macos-window.md).
 
 ## Make it readable
 
 - Keep captions short and explain the result, not the click. Leave time to read.
 - Judge text in the README GIF, usually 800 px wide. When the content is a narrow column in a 1280x720 frame, set a narrower `size`, such as `"960x540"`, or `zoom = true`. A narrower viewport enlarges text; a higher pixel ratio does not.
 - For a dropdown, use a `select` action with the option's visible label.
+- Small text: try `reshoot preview CONFIG --view-size 640x480@2`. Inspect, save with `reshoot frame record --size 640x480@2 --project PROJECT`, then record again. Trials leave `latest` unchanged and cannot be accepted/exported.
 - TOML captions are drawn after recording, so `reshoot recut RUN` can change their words and look. Python captions are drawn in the page.
 - Say when a response is mocked or a wait was shortened. Do not change the product claim to make a recording finish.
 

@@ -36,13 +36,13 @@ def read(path):
     return data, path.parent
 
 
-def prepare(path):
+def prepare(path, *, view_preview=False):
     data, root = read(path)
     if not data.get('schema_version'):
         return data
     data = copy.deepcopy(data)
     run_id = uuid.uuid4().hex
-    folder = root / 'takes' / 'runs' / run_id
+    folder = root / 'takes' / ('view-previews' if view_preview else 'runs') / run_id
     folder.mkdir(parents=True)
     try:
         return _prepare(data, root, run_id, folder)

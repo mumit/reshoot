@@ -388,8 +388,9 @@ only changes how text size is judged. Measured here:
 |---|---|---|---|
 {measurements}
 
-These are hints, not proof of readability; look at zoomed, iframe or canvas
-text yourself. See [destination framing](studio.md#fit-an-export-to-where-its-shown),
+These are hints, not proof of readability. Fresh zoomed recordings include
+camera measurements at sampled result holds; inspect iframe, canvas and
+unmeasured text yourself. See [destination framing](studio.md#fit-an-export-to-where-its-shown),
 or run `reshoot frame check demo/latest`.
 
 ## GIF size

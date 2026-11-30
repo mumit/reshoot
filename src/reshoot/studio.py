@@ -425,6 +425,11 @@ def view(folder, take, config, run=None):
     data['journey'] = workflow(config, folder, take, run, context=data)
     data['downloads'] = []
     data['trial'] = trial(folder)
+    from reshoot import framing
+    try:
+        data['view_trial'] = framing.trial(config)
+    except (ValueError, OSError):
+        data['view_trial'] = None
     if run:
         from reshoot.delivery import files
         try:
@@ -485,9 +490,29 @@ def server(a):
                     return review.reply(self, 200, page(data, accept, seen).encode())
             if name == 'job.json':
                 out = job.json()
+                if job.kind == 'view' and job.code == 0:
+                    from reshoot import framing
+                    try:
+                        candidate = framing.trial(config)
+                        if candidate:
+                            out['view_trial'] = {k: candidate[k] for k in ('id', 'binding', 'size', 'checks')}
+                            out['view_trial']['video'] = f'view-preview/{candidate["id"]}/{candidate["binding"]}'
+                    except (ValueError, OSError):
+                        pass
                 if job.kind == 'from' and job.code == 0 and (partial := current(folder, partial=True)):
                     out['take'] = f'runs/{partial[1]["id"]}/' + take['out']
                 return review.reply(self, 200, json.dumps(out).encode(), 'application/json')
+            if m := re.fullmatch(r'view-preview/([0-9a-f]{32})/([0-9a-f]{64})(/poster)?', name):
+                try:
+                    from reshoot import framing
+                    candidate = framing.trial(config, m[1], m[2])
+                    if m[3]:
+                        if not candidate['poster']:
+                            return review.reply(self, 404, b'no poster', 'text/plain')
+                        return review.send_file(self, candidate['root'], candidate['poster'], expected_sha256=candidate['poster_sha256'])
+                    return review.send_file(self, candidate['root'], candidate['path'], expected_sha256=candidate['sha256'])
+                except (ValueError, OSError) as error:
+                    return review.reply(self, 409, str(error).encode(), 'text/plain')
             if name == 'comparison.json':
                 from urllib.parse import parse_qs, urlsplit
                 try:
@@ -680,7 +705,10 @@ def server(a):
                 elif action == 'framing':
                     from reshoot import framing
                     before = history.snapshot()
-                    if 'size' in body:
+                    if 'trial' in body:
+                        candidate = framing.trial(config, body['trial'], body.get('trial_binding'))
+                        framing.recording(config, candidate['size'], expected=before)
+                    elif 'size' in body:
                         framing.recording(config, body['size'], expected=before)
                     else:
                         framing.apply(config, body.get('export'), body.get('settings'), expected=before)
@@ -777,6 +805,13 @@ def server(a):
                     commands = {'recut': [*cli, 'recut', str(run[0]) if run else '', '--config', str(config)],
                                 'preview': [*cli, 'preview', str(config)], 'run': [*cli, 'run', str(config)],
                                 'from': [*cli, 'preview', str(config), '--from', str(beat)]}
+                    if kind == 'view':
+                        from reshoot.web import parse_size
+                        size = body.get('size')
+                        if not isinstance(size, str):
+                            raise ValueError('Choose a recording size.')
+                        parse_size(size)
+                        commands['view'] = [*cli, 'preview', str(config), '--view-size', size]
                     if kind == 'setup':
                         commands['setup'] = [sys.executable, '-m', 'reshoot.setup', str(config)]
                     elif kind == 'create':
@@ -1097,6 +1132,13 @@ def page(data, accept, seen=0):
             feedback = f'''<div class="readability"><p>Measured at {viewing} px viewing width.</p><p>{e('; '.join(sizes))}</p>
 {'<ul>' + issues + '</ul>' if issues else '<p>No measured hints here. Inspect the export to judge it.</p>'}
 <details><summary>What was measured</summary>{''.join(f'<p>{e(note)}</p>' for note in quality['notes'])}</details></div>'''
+            if any(item['kind'] == 'small-app-text' for item in quality['issues']):
+                from reshoot.web import parse_size
+                width = parse_size(data['recording_size'])[0]
+                size = '640x480@2' if width > 640 else '390x844@2'
+                feedback += (f'<p><button type="button" data-job="view" data-view-size="{size}">Try a narrower recording view</button></p>'
+                             '<p class="hint">Replays the complete task at the new size, including its setup and checks. '
+                             'Watch the separate trial before saving this view. Your current preview stays available.</p>')
         else:
             feedback = '<p class="hint">This older run has no readability measurements. Update preview to measure captions; record again for app-text samples.</p>'
         shapes.append(f'''<figure class="shape"><div class="media" style="aspect-ratio:{x['width']}/{x['height']}">{media}</div>
@@ -1212,6 +1254,12 @@ def page(data, accept, seen=0):
 <label>First browser take <select name="size">{''.join(f'<option value="{e(value)}"{" selected" if value == data["recording_size"] else ""}>{e(label)}</option>' for value, label in sizes.items())}</select></label>
 <p class="hint">A narrower view can enlarge app text. Saving this view makes Update preview record the whole task again; its actions and checks stay intact.</p>
 <button type="submit">Save recording view</button> <button type="reset">Reset</button></form>'''
+        if candidate := data.get('view_trial'):
+            recording_box += f'''<details class="view-trial" id="recording-view-trial"><summary>Tried recording view: {e(candidate['size'])}</summary>
+<p>{candidate['checks']} result checks passed. Inspect every step at this view before using it.</p>
+<video controls preload="metadata" src="view-preview/{candidate['id']}/{candidate['binding']}"{f' poster="view-preview/{candidate["id"]}/{candidate["binding"]}/poster"' if candidate.get('poster') else ''} style="max-width:100%;max-height:320px"></video>
+<button type="button" data-use-view="{candidate['id']}" data-view-binding="{candidate['binding']}">Use this recording view</button>
+<p class="hint">Saves the view as one change you can Undo. Update preview then records the saved project again.</p></details>'''
         audio_box = f'''<details class="audio-controls"><summary>Audio</summary>
 <label>Voice <select data-voice>{''.join(f'<option value="{e(command)}"{" selected" if command == data.get("voice_engine", "") else ""}>{e(label)}</option>' for command, label in data.get('voices', {'': 'System default'}).items())}{f'<option value="{e(data["voice_engine"])}" selected>Project voice (configured in storyboard)</option>' if data.get('voice_engine') and data['voice_engine'] not in data.get('voices', {}) else ''}</select></label>
 <p class="hint">Add spoken words under each step's Narration. Changing words or voice makes Update preview record the task again, keeping every result check.</p>
@@ -1466,6 +1514,7 @@ fieldset.actions, fieldset.side-fields { border:0; padding:0; min-width:0 } fiel
 .downloads ul { padding-left:20px; overflow-wrap:anywhere } .downloads li { margin:7px 0 } .downloads a { color:var(--accent) }
 .download-all { display:inline-block; font-weight:600; border:1px solid var(--accent); border-radius:8px; padding:8px 12px; margin:4px 0; text-decoration:none }
 .side-panel > .section-anchor:empty { display:none } :focus-visible { outline:2px solid var(--accent); outline-offset:3px }
+.view-trial { scroll-margin-top:calc(var(--header-height) + 16px) }
 @media(max-width:600px) { .journey { margin:12px 16px 0 } header { gap:8px; padding:10px 16px } .actions { gap:5px } .actions button { font-size:13px; padding:6px 8px } }
 button { font:inherit; border:1px solid var(--line); background:var(--panel); color:var(--ink); border-radius:8px; padding:6px 12px; cursor:pointer }
 button:hover:not(:disabled) { border-color:var(--accent) } button:disabled { opacity:.5; cursor:default }
@@ -2123,7 +2172,7 @@ SCRIPT = '''(() => {
   const auditionPlayer = document.getElementById('audition-player');
   auditionPlayer.addEventListener('play', () => { if (video) video.pause(); });
   if (video) video.addEventListener('play', () => auditionPlayer.pause());
-  const names = {recut: 'Re-cutting', preview: 'Recording a preview', run: 'Recording', from: 'Recording from a step', repair: 'Repairing control', audition: 'Preparing narration', setup:'Checking recording tools', create:'Continuing creation', demonstrate:'Demonstrating new actions in Chrome; choose Done to save a draft'};
+  const names = {view:'Trying a recording view', recut: 'Re-cutting', preview: 'Recording a preview', run: 'Recording', from: 'Recording from a step', repair: 'Repairing control', audition: 'Preparing narration', setup:'Checking recording tools', create:'Continuing creation', demonstrate:'Demonstrating new actions in Chrome; choose Done to save a draft'};
   let activeJob = null;
   let missed = 0;
   // One failed poll must not leave the page showing a job that may have ended, with every control locked.
@@ -2170,6 +2219,11 @@ SCRIPT = '''(() => {
       if (job.take && take.getAttribute('src') !== job.take) { take.src = job.take; take.hidden = false; }
       return;
     }
+    if (job.kind === 'view') {
+      title.textContent = job.cancelled ? 'Recording-view trial cancelled. Your saved view is kept.' : job.code === 0 ? 'Recording-view trial worked. Loading it for inspection...' : 'Recording-view trial failed. Your current preview is kept; see progress details.';
+      if (job.code === 0 && job.n > +document.body.dataset.seen) setTimeout(() => { location.hash = 'recording-view-trial'; location.reload(); }, 600);
+      return;
+    }
     if (job.kind === 'setup') {
       title.textContent = job.cancelled ? 'Tool check cancelled. Your project is kept.' : job.code === 0 ? 'Tool check passed. Loading the project...' : 'Tool check needs attention. Loading the fixes...';
       if (!job.cancelled && job.n > +document.body.dataset.seen) setTimeout(() => location.reload(), 600);
@@ -2196,7 +2250,12 @@ SCRIPT = '''(() => {
     if (b.dataset.trial === 'restore') { if (out.message) sessionStorage.setItem(noticeKey, out.message); return location.reload(); }
     post('job', {kind: 'preview'}).then(job => { if (job.ok) watch(); });
   }));
-  document.querySelectorAll('[data-job]').forEach(b => b.onclick = () => post('job', {kind: b.dataset.job}).then(out => { if (out.ok) { if (out.reason) toast(out.reason); watch(); } }));
+  document.querySelectorAll('[data-use-view]').forEach(b => b.onclick = () => post('framing', {trial:b.dataset.useView, trial_binding:b.dataset.viewBinding}, true).then(out => { if (out.ok) location.reload(); }));
+  if (location.hash === '#recording-view-trial') { const trial = document.querySelector('.view-trial'); if (trial) {
+    showSide('video'); for (let item = trial; item; item = item.parentElement) if (item.tagName === 'DETAILS') item.open = true;
+    trial.scrollIntoView({block:'start'});
+  } }
+  document.querySelectorAll('[data-job]').forEach(b => b.onclick = () => post('job', {kind: b.dataset.job, ...(b.dataset.viewSize ? {size:b.dataset.viewSize} : {})}).then(out => { if (out.ok) { if (out.reason) toast(out.reason); watch(); } }));
   document.querySelectorAll('[data-from]').forEach(b => b.onclick = () => post('job', {kind: 'from', beat: b.dataset.from}).then(out => {
     if (!out.ok) return toast(out.error); box.scrollIntoView({behavior: 'smooth'}); watch(); }));
   // A colour picker beside each hex field; the text keeps any alpha digits and saves as before.

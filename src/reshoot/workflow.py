@@ -144,6 +144,7 @@ def inspect(path):
     narrated = [beat for beat, text in board.get('voice', {}).items() if text]
     # STEP stands for a step id from the storyboard.
     commands.update({'from': 'reshoot preview ' + config_arg + ' --from STEP',
+                     'view': 'reshoot preview ' + config_arg + ' --view-size 640x480@2',
                      'demonstrate': 'reshoot step record STEP --project ' + config_arg,
                      'audition': 'reshoot audio audition STEP --project ' + config_arg})
     if run:

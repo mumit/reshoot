@@ -137,6 +137,62 @@ def test_camera_zoom_and_source_clipping_are_reported_without_false_crop_advice(
     assert report['metrics']['app_font_p10_px'] is None and any('camera zoom' in note for note in report['notes'])
 
 
+def test_measured_camera_geometry_enlarges_text_and_identifies_hidden_results(tmp_path):
+    source = coloured_source(tmp_path)
+    meta = json.loads(source.with_suffix('.take.json').read_text())
+    meta['capture']['zoom'] = True
+    meta['beats'][0]['layout']['camera'] = [200, 0, 200, 100]
+    meta['beats'][0]['layout']['checked'].append([20, 20, 50, 20])
+    source.with_suffix('.take.json').write_text(json.dumps(meta))
+    output = timeline.export(source, {'name': 'camera', 'width': 400, 'height': 200, 'display_width': 400})
+    report = json.loads(output.with_suffix('.readability.json').read_text())
+    assert report['metrics']['app_font_p10_px'] == 40
+    assert report['sampled_holds'] == 1
+    assert 'result-camera-clip' in {item['kind'] for item in report['issues']}
+    assert 'result-crop' not in {item['kind'] for item in report['issues']}
+
+
+@pytest.mark.browser
+def test_recording_view_trial_verifies_the_whole_task_without_replacing_latest(tmp_path):
+    from reshoot.cli import main
+    from reshoot import journey
+    project.init(SimpleNamespace(directory=str(tmp_path), url=None))
+    config = tmp_path / 'reshoot.toml'
+    original = config.read_bytes()
+    with pytest.raises(SystemExit) as result:
+        main(['preview', str(config)])
+    assert result.value.code == 0
+    previous = review.resolve(tmp_path / 'latest')
+    with pytest.raises(SystemExit) as result:
+        main(['preview', str(config), '--view-size', '640x480@2'])
+    assert result.value.code == 0
+    assert config.read_bytes() == original and review.resolve(tmp_path / 'latest') == previous
+    candidate = framing.trial(config)
+    assert candidate['size'] == '640x480@2' and candidate['checks'] == 3
+    root, report = review.read(candidate['root'])
+    assert report['mode'] == 'view-preview' and report['expectations_status'] == 'passed'
+    with pytest.raises(ValueError, match='recording-view trial'):
+        review.acceptable(root, report, preview=True)
+    with pytest.raises(ValueError, match='record a fresh final'):
+        project.export(SimpleNamespace(run_path=str(root), directory=str(tmp_path / 'export'), file=None))
+    assert journey.state(config, (previous, review.read(previous)[1]))['pending'] is False
+    page = studio.page(studio.view(tmp_path, studio.project(tmp_path)[2], config), '')
+    assert 'Use this recording view' in page and 'Try a narrower recording view' in page
+    # Save the inspected choice through the same reversible source history as Studio.
+    from reshoot.session import Session
+    from reshoot.workflow import editable_paths
+    history = Session(config, editable_paths(config))
+    before = history.snapshot()
+    framing.recording(config, candidate['size'], expected=before)
+    history.remember(before, history.snapshot())
+    assert config.read_bytes() != original
+    history.move('undo')
+    assert config.read_bytes() == original
+    config.write_text(config.read_text() + '\n# externally edited\n')
+    with pytest.raises(ValueError, match='project changed'):
+        framing.trial(config, candidate['id'], candidate['binding'])
+
+
 @pytest.mark.browser
 def test_studio_destination_crop_undo_inspection_and_bound_measurements(tmp_path):
     from playwright.sync_api import sync_playwright

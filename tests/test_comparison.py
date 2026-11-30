@@ -200,6 +200,9 @@ def test_studio_compares_two_captures_with_mobile_layout_and_pinned_current_run(
             page = browser.new_page(viewport={'width': 1280, 'height': 900})
             page.on('pageerror', lambda error: errors.append(str(error)))
             page.goto(url)
+            expect(page.locator('#next-action')).to_have_text('Make final')
+            expect(page.locator('.actions > .primary')).to_have_count(1)
+            expect(page.locator('.recording-options')).not_to_have_attribute('open', '')
             page.locator('.more-tools > summary').click()
             page.locator('.section-nav [data-jump=compare-panel]').click()
             expect(page.locator('#comparison-status')).to_have_text('Compared 2 result-check steps.')
@@ -315,3 +318,10 @@ def test_explicit_proof_policy_does_not_guess_legacy_metadata(tmp_path):
     old, new = recording(tmp_path, 1), recording(tmp_path, 2)
     with pytest.raises(ValueError, match='predates'):
         proof.inspect(old[0], new[0])
+
+
+def test_input_categories_do_not_infer_app_changes_from_recording_view():
+    from reshoot import differences
+    old = {'inputs': {'recording_config_sha256': 'old-view', 'fixtures': [{'sha256': 'same-demo'}]}}
+    new = {'inputs': {'recording_config_sha256': 'new-view', 'fixtures': [{'sha256': 'same-demo'}]}}
+    assert differences.inputs(old, new) == ['Recording configuration']

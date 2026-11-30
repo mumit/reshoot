@@ -236,6 +236,7 @@ def check_changes(previous, current):
 
 
 def compare(a):
+    from reshoot import differences
     old_root, old = read(a.previous)
     new_root, new = read(a.current)
     before, after = beats(old_root), beats(new_root)
@@ -258,6 +259,8 @@ def compare(a):
                     beat[field] = str(p.relative_to(base)) if p.is_relative_to(base) else None
             return beat
         rows.append({'beat': name, 'change': state, 'previous': portable(previous, old_root), 'current': portable(current, new_root),
+                     **differences.classified(previous, current),
+                     'visual': differences.visual(previous.get('screenshot') if previous else None, current.get('screenshot') if current else None),
                      'checks_changed': check_changes(previous, current),
                      'definition_changed': previous.get('definition_sha256') != current.get('definition_sha256') if previous and current else None,
                      'duration_delta': round((current['end']-current['start'])-(previous['end']-previous['start']), 3) if previous and current and all(k in b for b in (previous,current) for k in ('start','end')) else None,
@@ -282,6 +285,7 @@ def compare(a):
         tour_rows.append({'name': name, 'change': change, 'previous': previous, 'current': current})
     result = {'schema_version': 1, 'previous': old['id'], 'current': new['id'], 'beats': rows, 'screenshots': shots, 'tours': tour_rows,
               'inputs_changed': old.get('inputs') != new.get('inputs'),
+              'input_categories': differences.inputs(old, new),
               'previous_environment': environment(old_root), 'current_environment': environment(new_root),
               'note': 'Kept means the step is still in the story, not that it looks the same.'}
     if getattr(a, 'markdown', None):
@@ -558,7 +562,7 @@ def summary(result, report, root):
              f"- Checks in the story: {checks_line(result['beats'])}",
              f"- Steps: {steps}",
              f"- Scan: {scanned}",
-             f"- App or demo data changed: {'yes' if result['inputs_changed'] else 'no'}", '',
+             f"- Recording inputs changed: {', '.join(result.get('input_categories', [])) or ('yes' if result['inputs_changed'] else 'no')}", '',
              '| ' + ' | '.join(columns) + ' |', '|' + '---|' * len(columns)]
     for row in result['beats']:
         delta = row['duration_delta']

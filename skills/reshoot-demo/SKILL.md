@@ -50,6 +50,8 @@ after applying. See [step demonstrations](https://github.com/mumit/reshoot/blob/
 
 For persistent browser apps, configure [demo login and starting checks](https://github.com/mumit/reshoot/blob/main/guide/projects.md#demo-login-and-initial-state), then run `reshoot preflight PROJECT`. `reshoot auth login --project PROJECT` waits for a person; never start it unattended. Use environment references for unattended demo credentials.
 
+For multiple demos use `reshoot inventory demos.toml --json`.
+
 For shared tests, use the [explicit Playwright adapter](https://github.com/mumit/reshoot/blob/main/guide/playwright.md).
 
 ## Write a native macOS project
@@ -60,7 +62,7 @@ Save a brief, capture recipe and edit script in a demo folder. Check Screen Reco
 
 - Keep captions short and explain the result, not the click. Leave time to read.
 - Judge text in the README GIF, usually 800 px wide. When the content is a narrow column in a 1280x720 frame, set a narrower `size`, such as `"960x540"`, or `zoom = true`. A narrower viewport enlarges text; a higher pixel ratio does not.
-- For a dropdown, use a `select` action with the option's visible label.
+- Use visible option labels for `select`.
 - Small text: try `reshoot preview CONFIG --view-size 640x480@2`. Inspect, save with `reshoot frame record --size 640x480@2 --project PROJECT`, then record again. Trials leave `latest` unchanged and cannot be accepted/exported.
 - TOML captions are drawn after recording, so `reshoot recut RUN` can change their words and look. Python captions are drawn in the page.
 - Say when a response is mocked or a wait was shortened. Do not change the product claim to make a recording finish.

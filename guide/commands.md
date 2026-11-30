@@ -96,6 +96,7 @@ for the developer and agent contract.
 | Command | What it does |
 |---|---|
 | `reshoot playwright task.py --out demo/imported.toml` | Exports [explicit synchronous Playwright steps](playwright.md); record a normal preview to verify them |
+| `reshoot inventory demos.toml --json` | Reads configured browser demos and documentation destinations; [inventory format](projects.md#inventory-several-documentation-demos) |
 | `reshoot compare OLD_RUN NEW_RUN --out comparison.json` | Compares steps by ID and lists result checks added or removed; `--markdown FILE` writes a pull request summary |
 | `reshoot proof check OLD_RUN NEW_RUN --ack demo/proof-ack.json` | Optional CI gate for removed checks, including initial-state checks. Missing or outdated acknowledgement exits 2; older runs need a new baseline |
 | `reshoot proof acknowledge OLD_RUN NEW_RUN --ack demo/proof-ack.json` | Lists and acknowledges intended check removals. Review and commit the file with the story change; it does not accept media |

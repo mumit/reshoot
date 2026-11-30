@@ -47,7 +47,7 @@ Do not push, publish, accept demonstration media or recruit outside users.
       A shared synthetic task passes real Playwright assertions and exports to
       a storyboard whose native recording passes the same declared checks.
       Unsupported calls and input after assertions preserve the output.
-- [ ] Inventory: configured demos, source freshness, runs and documentation links.
+- [x] Inventory: configured demos, source freshness, runs and documentation links.
 - [ ] Documentation: local chaptered video with searchable transcript and screens.
 - [ ] Release clips: checked before-and-after beat export with source references.
 - [ ] Storage: read-only usage and explicit retention protecting referenced runs.

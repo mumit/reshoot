@@ -8,6 +8,10 @@ change project files or commands.
 
 ### Added
 
+- `reshoot inventory demos.toml` lists explicitly configured demos, source
+  freshness, successful/accepted runs and documentation destinations without
+  recording or probing tools. Remote state stays unobserved.
+
 - `reshoot playwright task.py --out STORY.toml` exports a bounded synchronous
   task with named steps and declared proof. The same function can run in a
   Playwright test. Export does not verify footage; normal recording executes

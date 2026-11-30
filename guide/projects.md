@@ -439,3 +439,22 @@ and add a result check. Drops, closed shadow roots and additional tabs still nee
 a different supported workflow; their blocking drafts are kept.
 
 For a shared synchronous test task, use the [bounded Playwright adapter](playwright.md). Its output is a normal storyboard with the same result checks and review workflow.
+
+## Inventory several documentation demos
+
+Create `demos.toml` above the demo projects:
+
+```toml
+schema_version = 1
+[[demo]]
+project = "demo"
+documentation = ["README.md", "docs/getting-started.md"]
+```
+
+Run `reshoot inventory demos.toml` or add `--json`. It reads each configured
+browser project's saved source, pending changes, latest successful and accepted
+run, next action and documentation destinations. Missing projects report an
+error without hiding the others. It starts no app or tool checks and writes
+nothing. A recording's age does not prove it is stale; remote app and database
+changes remain unobserved. Destination existence does not prove published media
+matches the current run. Keep inventory paths inside the inventory folder.

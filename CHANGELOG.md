@@ -8,6 +8,11 @@ change project files or commands.
 
 ### Added
 
+- `reshoot playwright task.py --out STORY.toml` exports a bounded synchronous
+  task with named steps and declared proof. The same function can run in a
+  Playwright test. Export does not verify footage; normal recording executes
+  the checks and produces the existing evidence and review artifacts.
+
 - `RESHOOT_BROWSER=playwright` selects the Chromium revision paired with the
   pinned browser dependency. The Action offers `browser: playwright`. Doctor
   distinguishes imported checkout source from distribution metadata and warns

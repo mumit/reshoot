@@ -437,3 +437,5 @@ Use an empty array to clear the selection. **Hover here** in the toolbar lets yo
 click a control to record a hover without activating it. Inspect the hover result
 and add a result check. Drops, closed shadow roots and additional tabs still need
 a different supported workflow; their blocking drafts are kept.
+
+For a shared synchronous test task, use the [bounded Playwright adapter](playwright.md). Its output is a normal storyboard with the same result checks and review workflow.

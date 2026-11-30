@@ -24,7 +24,7 @@ restart after environment changes.
 
 Identify the target: app source, a running web URL, or an installed macOS app. Inspect source and fixtures when you have them, otherwise the page or window. Choose one useful task with a visible result, an audience and a destination. Ask only for missing details that change the story.
 
-Use made-up data in a separate account, folder or database. Document its reset and run it before each take. When an app keeps data and has no reset, ask for one, or check the item the take created rather than totals earlier takes change. Log in with an isolated demo account in a fresh profile.
+Use separate synthetic demo data. Document its reset and run it before each take. When an app keeps data and has no reset, ask for one, or check the item the take created rather than totals earlier takes change. Log in with an isolated demo account in a fresh profile.
 
 Record only a headless browser page, a VHS terminal, or one macOS window by ID. Never capture the whole screen or reuse a person's browser profile.
 
@@ -49,6 +49,8 @@ explicitly apply or discard. Existing checks stay. Record a fresh preview
 after applying. See [step demonstrations](https://github.com/mumit/reshoot/blob/main/guide/studio.md#show-a-changed-step).
 
 For persistent browser apps, configure [demo login and starting checks](https://github.com/mumit/reshoot/blob/main/guide/projects.md#demo-login-and-initial-state), then run `reshoot preflight PROJECT`. `reshoot auth login --project PROJECT` waits for a person; never start it unattended. Use environment references for unattended demo credentials.
+
+For shared tests, use the [explicit Playwright adapter](https://github.com/mumit/reshoot/blob/main/guide/playwright.md).
 
 ## Write a native macOS project
 

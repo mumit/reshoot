@@ -10,8 +10,8 @@ class Examples(argparse.HelpFormatter):
 
 
 # The order a newcomer meets the commands in; reshoot --help lists them this way.
-GROUPS = [('Start here', ['create', 'studio', 'status', 'doctor', 'auth', 'preflight', 'upgrade']),
-          ('Record and review', ['preview', 'run', 'recut', 'runs', 'review', 'accept', 'export', 'compare', 'proof', 'repair']),
+GROUPS = [('Start here', ['create', 'studio', 'inventory', 'status', 'doctor', 'auth', 'preflight', 'upgrade']),
+          ('Record and review', ['preview', 'run', 'recut', 'runs', 'review', 'accept', 'export', 'compare', 'proof', 'repair', 'playwright']),
           ('Shape the video', ['step', 'recipe', 'style', 'frame', 'audio', 'sequence', 'screenshot', 'tour']),
           ('Lower level', ['init', 'rec', 'web', 'window', 'edit', 'check', 'gif', 'last-change', 'skills'])]
 
@@ -239,6 +239,12 @@ def main(argv=None):
     p.add_argument('--replace', action='store_true',
                    help='replace skills already there, such as after an upgrade; changes made to them are lost')
     p.set_defaults(run=skills.install)
+    from reshoot import inventory
+    p = sub.add_parser('inventory', help='inspect configured documentation demos without recording',
+                       description='Read a schema-versioned inventory TOML with explicit [[demo]] project and documentation paths. Lists local source freshness, last successful/accepted runs and the next action. Remote state is unobserved. No probes, servers or source writes.')
+    p.add_argument('manifest', help='inventory TOML, with projects relative to its folder')
+    p.add_argument('--json', action='store_true', help='print structured inventory')
+    p.set_defaults(run=inventory.main)
     from reshoot import workflow
     p = sub.add_parser('status', help='show saved project state and the next action, without recording',
                        description='Read a versioned browser project and show the next action, source freshness, '
@@ -264,6 +270,13 @@ def main(argv=None):
     p.add_argument('--out', help='write the comparison JSON here instead of printing it')
     p.add_argument('--markdown', metavar='FILE', help='also write a short Markdown summary, such as for a pull request')
     p.set_defaults(run=lambda a: (review.compare(a), 0)[1])
+    from reshoot import playwright as bridge
+    p = sub.add_parser('playwright', help='export an explicit synchronous Playwright task as a storyboard',
+                       description='Execute a trusted Python task defining demo(page, expect, step). Supports exact CSS/test-id/role locators, native input and declared result checks inside named steps. This is a bounded adapter, not a trace importer. Export does not verify checks; record a normal preview afterwards. Unsupported calls keep the output unchanged.')
+    p.add_argument('source', help='trusted Python task file')
+    p.add_argument('--out', required=True, help='new TOML storyboard path; existing files are kept')
+    p.add_argument('--size', default='960x540@1.5', help='recording view size')
+    p.set_defaults(run=bridge.main)
     from reshoot import proof
     p = sub.add_parser('proof', help='require acknowledgement when result checks are removed',
                        description='Optional CI policy for two complete browser runs. Changed checks count as removed plus added. Older metadata needs a fresh baseline. Acknowledgement binds the baseline and exact check sets, survives a rerun with the same checks, and never accepts media.')

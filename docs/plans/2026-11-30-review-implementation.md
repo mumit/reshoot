@@ -43,7 +43,10 @@ Do not push, publish, accept demonstration media or recruit outside users.
       The pinned Chromium 145.0.7632.6 records and verifies native input; doctor
       source diagnostics and selection precedence are covered by focused tests.
       The CI input is implemented locally; hosted CI has not been run.
-- [ ] Playwright: bounded explicit-step adapter using the same run/evidence model.
+- [x] Playwright: bounded explicit-step adapter using the same run/evidence model.
+      A shared synthetic task passes real Playwright assertions and exports to
+      a storyboard whose native recording passes the same declared checks.
+      Unsupported calls and input after assertions preserve the output.
 - [ ] Inventory: configured demos, source freshness, runs and documentation links.
 - [ ] Documentation: local chaptered video with searchable transcript and screens.
 - [ ] Release clips: checked before-and-after beat export with source references.

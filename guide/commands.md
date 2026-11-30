@@ -144,3 +144,8 @@ reads text only; `--watch-for "WORD1,WORD2"` adds words to flag. After looking
 at the sheets, `reshoot check --review REVIEW_DIR --fail LABEL` fails an item
 and `--ok` accepts the rest. It exits 0 when all are accepted, 1 when some need
 a person, and 2 on an error.
+
+TOML `rec` and step demonstrations support multiple-choice labels, explicit
+**Hover here**, and a single upload matching the identical project-local synthetic
+file. See [record demo uploads](projects.md#record-a-demo-upload-or-multiple-choice).
+Unsupported interactions retain a blocking draft. These actions require TOML.

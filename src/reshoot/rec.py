@@ -11,7 +11,7 @@ pauses. A storyboard.toml draft also suggests result checks from what each actio
 typed showing up in a list, a list getting shorter, a new address, a label that changed. Keep the ones that show the
 result. The TOML toolbar adds captions and explicit result checks, hides selected elements, pauses and removes the
 last recorded step. Toolbar controls are not app actions. Passwords become placeholders. Dropdowns, checkboxes
-and radio buttons replay their chosen state. Multiple choice, file selection and drops remain as blocking
+and radio buttons replay their chosen state. Multiple choices, project-local demo uploads and explicit hover replay in TOML. Drops remain as blocking
 recording_issue notes for repair, keeping the other steps.
 """
 import asyncio, json, re
@@ -86,12 +86,16 @@ def steps_from(calls, include_tab=False):
                               secret=ev.get("secret"), changes=changes, fallbacks=alternatives))
         elif kind == "click":
             steps.append(dict(start=t, verb="click", where=ev["where"], label=ev.get('label'), fallbacks=alternatives))
-        elif kind in ("select", "check"):
+        elif kind in ("select", "check", "upload", "hover"):
+            if kind == 'select' and last and last['verb'] == 'select' and last['where'] == ev['where']:
+                last.pop('option', None); last.pop('options', None)
+                last.update({'options': ev['options']} if 'options' in ev else {'option': ev['option']})
+                continue
             changes = []
             if last and last["verb"] == "click" and last["where"] == ev["where"]:
                 steps.pop()  # the click that opened the dropdown; select replays the whole choice
                 t, changes = last["start"], last.get("changes", [])
-            value = {'option': ev['option']} if kind == 'select' else {'checked': ev['checked']}
+            value = ({'options': ev['options']} if 'options' in ev else {'option': ev['option']}) if kind == 'select' else {'checked': ev['checked']} if kind == 'check' else {'file_name': ev['name'], 'file_sha256': ev['sha256']} if kind == 'upload' else {}
             steps.append(dict(start=t, verb=kind, where=ev['where'], changes=changes, fallbacks=alternatives, **value))
         elif kind == "key" and ev["key"] in (("Enter", "Escape", "Tab") if include_tab else ("Enter", "Escape")):
             steps.append(dict(start=t, verb="key", where=ev["where"], key=ev["key"], fallbacks=alternatives))
@@ -102,6 +106,8 @@ def steps_from(calls, include_tab=False):
 
 def beats_from(calls):
     steps = steps_from(calls)
+    if any(step["verb"] not in ("type", "click", "key", "scroll") for step in steps):
+        raise ValueError("Use a .toml recording for selections, uploads, hover and result checks.")
     out, used = [], {}
     for i, st in enumerate(steps):
         note = None
@@ -249,7 +255,7 @@ def step_id(step):
     return f'{verb}-{slug}'
 
 
-def write_toml(path, url, size, calls):
+def write_toml(path, url, size, calls, *, asset_root=None):
     lines = ['schema_version = 1', 'url = ' + json.dumps(url), 'size = ' + json.dumps(size)]
     hidden = list(dict.fromkeys(ev['selector'] for _, ev in calls if ev['kind'] == 'blur'))
     if hidden:
@@ -259,6 +265,15 @@ def write_toml(path, url, size, calls):
         raise ValueError('no supported actions recorded')
     typed, suggested, used = [], 0, {'end'}
     for i, step in enumerate(steps):
+        if step['verb'] == 'upload':
+            from reshoot.artifacts import digest
+            root = Path(asset_root or Path(path).parent).resolve()
+            name = step['file_name']
+            file = (root / 'demo-files' / name).resolve()
+            if Path(name).name != name or not file.is_relative_to(root / 'demo-files') or not file.is_file() or digest(file) != step['file_sha256']:
+                step = {**step, 'verb': 'issue', 'issue': 'Upload needs the identical synthetic file in demo-files/ beside the storyboard. Keep this draft, add the demo file, then demonstrate this step again.'}
+            else:
+                step['file'] = 'demo-files/' + name
         name = step_id(step)
         ident, number = name, 2
         while ident in used:
@@ -290,7 +305,10 @@ def write_toml(path, url, size, calls):
             value = 'demo-password' if step.get('secret') else step['value']
             lines += ['text = ' + json.dumps(value), 'clear = true']
         elif step['verb'] == 'select':
-            lines += ['option = ' + json.dumps(step['option'])]
+            key = 'options' if 'options' in step else 'option'
+            lines += [key + ' = ' + json.dumps(step[key])]
+        elif step['verb'] == 'upload':
+            lines += ['file = ' + json.dumps(step['file'])]
         elif step['verb'] == 'key':
             lines += ['key = ' + json.dumps(step['key'])]
         elif step['verb'] == 'scroll':

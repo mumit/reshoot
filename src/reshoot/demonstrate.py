@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 
 async def capture(data, headless=False, drive=None):
     from playwright.async_api import async_playwright
-    from reshoot import browser, web
+    from reshoot import auth, browser, web
     board, take, meta = data['board'], data['take'], data['meta']
     w, h, dpr = web.parse_size(take.get('size', board.get('size', '1280x720@1')))
     async with async_playwright() as pw:
@@ -22,12 +22,14 @@ async def capture(data, headless=False, drive=None):
                                                locale='en-US', timezone_id='UTC',
                                                is_mobile=bool(take.get('mobile', board.get('mobile', False))),
                                                has_touch=bool(take.get('mobile', board.get('mobile', False))),
-                                               color_scheme=take.get('theme', board.get('theme', 'dark')))
+                                               color_scheme=take.get('theme', board.get('theme', 'dark')),
+                                               **auth.context_options(board, data['board_path'].parent))
             await context.add_init_script((HERE / 'targets.js').read_text())
             await context.add_init_script('window.__reshootPostCaptions = true; window.__reshootBlur = ' +
                                           json.dumps(board.get('blur', [])) + '; window.__reshootSeed = ' +
                                           json.dumps(board.get('seed', 1)) + ';')
             await context.add_init_script((HERE / 'overlay.js').read_text())
+            await auth.initialize(context, board, take.get('url', board['url']))
             page = await context.new_page()
             page.set_default_timeout(10000)
             await page.goto(take.get('url', board['url']), wait_until='load')
@@ -35,6 +37,8 @@ async def capture(data, headless=False, drive=None):
             events, root = [], data['board_path'].parent
             for entry in board.get('setup', []):
                 await browser.action(page, entry, events, root)
+            for entry in board.get('initial', []):
+                await browser.assertion(page, entry)
             for beat in board['beat']:
                 if beat['id'] == meta['beat'] and meta['mode'] != 'after':
                     break

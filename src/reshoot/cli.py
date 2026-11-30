@@ -314,7 +314,7 @@ def main(argv=None):
     from reshoot import demonstrate
     p = sub.add_parser('step', help='demonstrate and review an added or replaced story step',
                        description='Replay to a step in a fresh browser, then show new demo actions. Choose Done to save a separate draft. '
-                       'Review before applying. Replacements keep existing result checks, words and timing. A fresh preview verifies the whole task.')
+                       'Review before applying. Replacements keep existing checks, words and timing. TOML supports multi-select, Hover here and one identical synthetic file under demo-files/. A fresh preview verifies the whole task.')
     operations = p.add_subparsers(dest='operation', required=True)
     step_help = {'record':'replay to a step, then demonstrate actions; Done saves a separate draft',
                  'list':'show the newest pending demonstration', 'show':'review the proposed story changes',

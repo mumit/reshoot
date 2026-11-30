@@ -367,6 +367,8 @@ async def replay(page, data):
         if failure['section'] == 'setup' and failure['index'] == i:
             return
         await action(page, entry, events, root)
+    for entry in board.get('initial', []):
+        await assertion(page, entry)
     for beat in board['beat']:
         for section, operation in [('action', action), ('expect', assertion)]:
             for i, entry in enumerate(beat.get(section, []), 1):
@@ -386,6 +388,7 @@ async def choose(data, pick=False, headless=False, drive=None):
     board = data['board']
     if pick and data['entry']['target'].get('frame'):
         raise ValueError('Visual repair currently selects controls on the main page. Repair iframe targets in the storyboard.')
+    from reshoot import auth
     w, h, dpr = web.parse_size(data['take'].get('size', board.get('size', '1280x720@1')))
     async with async_playwright() as pw:
         chrome = await pw.chromium.launch(executable_path=web.find_chrome(), headless=not pick or headless,
@@ -395,9 +398,12 @@ async def choose(data, pick=False, headless=False, drive=None):
                                                device_scale_factor=dpr,
                                                is_mobile=bool(data['take'].get('mobile') or board.get('mobile')),
                                                has_touch=bool(data['take'].get('mobile') or board.get('mobile')),
-                                               color_scheme=data['take'].get('theme', board.get('theme', 'dark')))
+                                               color_scheme=data['take'].get('theme', board.get('theme', 'dark')),
+                                               **auth.context_options(board, data['board_path'].parent))
             await context.add_init_script((HERE / 'targets.js').read_text())
             await context.add_init_script((HERE / 'overlay.js').read_text())
+            from reshoot import auth
+            await auth.initialize(context, board, data['take'].get('url', board['url']))
             page = await context.new_page()
             await page.goto(data['take'].get('url', board.get('url')), wait_until='load')
             await page.evaluate('document.fonts.ready')

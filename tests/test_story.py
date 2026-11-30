@@ -486,3 +486,75 @@ def test_recorded_steps_are_named_by_the_controls_own_words():
     assert rec.step_id({'verb': 'type', 'where': ['css', '#q']}) == 'type-q'
     message = repair.plain({'target': {'css': '#q'}, 'fallbacks': placeholder}, {'kind': 'missing-target'})
     assert message == 'couldn\'t find the field "Search notes".'
+
+
+def test_recorder_upload_requires_identical_project_local_synthetic_bytes(tmp_path):
+    from reshoot import rec
+    from reshoot.artifacts import digest
+    files = tmp_path / 'demo-files'; files.mkdir()
+    file = files / 'sample.txt'; file.write_text('Synthetic note')
+    calls = [(0, {'kind': 'upload', 'where': ['css', '#upload'], 'name': 'sample.txt', 'sha256': digest(file)}),
+             (1, {'kind': 'select', 'where': ['css', '#labels'], 'options': ['bug', 'feature']}),
+             (2, {'kind': 'hover', 'where': ['css', '#menu']})]
+    path = tmp_path / 'recorded.toml'
+    rec.write_toml(path, 'http://localhost/', '640x360@1', calls)
+    beats = story.load(path)['beat']
+    assert [row['action'][0]['type'] for row in beats[:-1]] == ['upload', 'select', 'hover']
+    assert beats[0]['action'][0]['file'] == 'demo-files/sample.txt'
+    assert beats[1]['action'][0]['options'] == ['bug', 'feature']
+    file.write_text('Different synthetic file with the same name')
+    rec.write_toml(path, 'http://localhost/', '640x360@1', calls)
+    assert 'identical synthetic file' in story.load(path)['beat'][0]['recording_issue']
+
+
+@pytest.mark.browser
+def test_recorded_upload_multiselect_and_explicit_hover_replay_with_checks(tmp_path, native_page):
+    from playwright.sync_api import sync_playwright
+    from reshoot import rec, web
+    files = tmp_path / 'demo-files'; files.mkdir()
+    file = files / 'sample.txt'; file.write_text('Made-up note')
+    source = tmp_path / 'index.html'
+    source.write_text(source.read_text().replace('</body>', '''
+<select id=labels multiple onchange="document.querySelector('#result').textContent=[...this.selectedOptions].map(o=>o.label).join(', ')"><option value=b>Bug</option><option value=f>Feature</option></select>
+<button id=menu onmouseenter="document.querySelector('#result').textContent='Hover result'">Menu</button></body>'''))
+    calls = []
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=web.find_chrome(), headless=True)
+        page = browser.new_page()
+        page.expose_function('__reshootRec', lambda event: calls.append((len(calls), json.loads(event))))
+        page.add_init_script('window.__reshootToolbar=true;')
+        page.add_init_script((Path(rec.__file__).parent / 'targets.js').read_text())
+        page.add_init_script((Path(rec.__file__).parent / 'rec.js').read_text())
+        page.goto(native_page)
+        page.locator('#upload').set_input_files(str(file))
+        page.wait_for_function("window.__reshootRecording && document.querySelector('#result').textContent==='sample.txt'")
+        page.wait_for_timeout(100)
+        page.locator('#labels').focus()
+        page.locator('#labels').press('Home')
+        page.locator('#labels').press('Shift+End')
+        page.get_by_role('button', name='Hover here', exact=True).click()
+        page.locator('#menu').click()
+        page.get_by_role('button', name='Done', exact=True).click()
+        page.wait_for_function('true')
+        assert any(event.get('kind') == 'finish' for _, event in calls)
+        browser.close()
+    path = tmp_path / 'recorded.toml'
+    rec.write_toml(path, native_page, '640x360@1', calls)
+    loaded = story.load(path)
+    actions = [action for beat in loaded['beat'] for action in beat.get('action', [])]
+    assert [action['type'] for action in actions] == ['upload', 'select', 'hover']
+    # Prove the generated actions on a fresh profile with native replay.
+    import asyncio
+    from playwright.async_api import async_playwright
+    from reshoot import browser as driver
+    async def replay():
+        async with async_playwright() as pw:
+            chrome = await pw.chromium.launch(executable_path=web.find_chrome(), headless=True)
+            page = await chrome.new_page(); await page.goto(native_page)
+            await page.add_script_tag(path=str(Path(rec.__file__).parent / 'overlay.js'))
+            expected = ['sample.txt', 'Bug, Feature', 'Hover result']
+            for action, text in zip(actions, expected):
+                await driver.action(page, action, [], tmp_path)
+                await driver.assertion(page, {'type': 'text', 'target': {'css': '#result'}, 'contains': text})
+            await chrome.close()
+    asyncio.run(replay())

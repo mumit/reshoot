@@ -6,6 +6,7 @@
   // Pause lasts until Resume, even when restoring the app loads another page, which runs this script again.
   const remembered = () => { try { return sessionStorage.getItem('__reshootRecPaused') === '1'; } catch { return false; } };
   const remember = value => { try { sessionStorage.setItem('__reshootRecPaused', value ? '1' : ''); } catch {} };
+  let pendingUpload = Promise.resolve();
   let paused = remembered(), picking = null, toolbarHost = null, toolbarRoot = null;
   const own = ev => toolbarHost && ev.composedPath().includes(toolbarHost);
   const ignore = ev => own(ev) || paused || picking;
@@ -141,7 +142,7 @@
     if (ignore(ev)) return;
     if (!ev.isTrusted || ev.detail === 0) return;
     const e = target(ev.target);
-    if (e === document.body || e === document.documentElement || !e.tagName) return;
+    if (e === document.body || e === document.documentElement || !e.tagName || e.matches('input[type=file]') || e.control?.type === 'file') return;
     send({ kind: "click", where: locate(e), field: !!field(e), label: label(e), fallbacks: window.__reshootTargets(e) });
   }, true);
   // What a field held before the typing started, so replaying can tell adding text from clearing or changing it.
@@ -161,12 +162,22 @@
     if (ignore(ev) || !ev.isTrusted) return;
     const e = ev.target;
     // A dropdown choice replays as a select action, found by the option's visible label.
-    if (e.matches("select:not([multiple])") && e.selectedOptions.length)
+    if (e.matches("select[multiple]"))
+      send({kind: "select", where: locate(e), options: [...e.selectedOptions].map(option => option.label), fallbacks: window.__reshootTargets(e)});
+    else if (e.matches("select:not([multiple])") && e.selectedOptions.length)
       send({ kind: "select", where: locate(e), option: e.selectedOptions[0].label, fallbacks: window.__reshootTargets(e) });
     else if (e.matches('input[type=checkbox],input[type=radio]'))
       send({kind: 'check', where: locate(e), checked: e.checked, fallbacks: window.__reshootTargets(e)});
-    else if (e.matches('select,input[type=file]'))
-      send({kind: 'unsupported-change', message: 'Record a manual action for this multiple choice or file selection, then remove recording_issue.'});
+    else if (e.matches('input[type=file]')) {
+      const files = [...e.files], where = locate(e), fallbacks = window.__reshootTargets(e);
+      if (files.length !== 1 || files[0].size > 20 * 1024 * 1024 || !window.crypto?.subtle) {
+        send({kind:'unsupported-upload', message:'Show one synthetic demo file under 20 MB on a secure page. Keep the same file in demo-files/ beside the storyboard.'}); return;
+      }
+      pendingUpload = pendingUpload.then(async () => {
+        const file = files[0], hash = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+        send({kind:'upload', where, fallbacks, name:file.name, sha256:[...new Uint8Array(hash)].map(n => n.toString(16).padStart(2,'0')).join('')});
+      }).catch(() => send({kind:'unsupported-upload', message:'The demo file could not be checked. Keep this draft and demonstrate the upload again.'}));
+    }
   }, true);
   addEventListener("drop", ev => { if (!ignore(ev) && ev.isTrusted) send({kind: "unsupported-drop", message: 'Record a manual action for this drop, then remove recording_issue.'}); }, true);
   let scrolled = 0, settle;
@@ -205,7 +216,7 @@
     </style><div class="bar" role="region" aria-label="Reshoot recording controls">
       <div class="buttons"><strong>reshoot</strong><button data-do="pause">Pause</button>
       <button data-do="caption">Caption here</button><button data-do="check">Check result</button>
-      <button data-do="blur">Hide</button><button data-do="undo">Remove last step</button><button data-do="done">Done</button></div>
+      <button data-do="hover">Hover here</button><button data-do="blur">Hide</button><button data-do="undo">Remove last step</button><button data-do="done">Done</button></div>
       <form hidden><label>Caption <input name="caption" autocomplete="off" maxlength="160"></label><button>Save caption</button></form>
       <p role="status">Recording your task. Use demo data. These controls will not appear in the video.</p></div>`;
     document.body.append(toolbarHost);
@@ -224,9 +235,10 @@
       const kind = button.dataset.do;
       if (kind === 'pause') { flush(); paused = !paused; remember(paused); button.textContent = paused ? 'Resume' : 'Pause'; status(paused ? pausedText : 'Recording your task.'); }
       if (kind === 'caption') { const form = toolbarRoot.querySelector('form'); form.hidden = !form.hidden; if (!form.hidden) form.querySelector('input').focus(); }
+      if (kind === 'hover') { flush(); picking = kind; status('Click the control to record a hover without activating it. Press Escape to cancel.'); }
       if (kind === 'check' || kind === 'blur') { flush(); picking = kind; status(kind === 'check' ? 'Click the result to check. Press Escape to cancel.' : 'Click what should be blurred in every take. Press Escape to cancel.'); }
       if (kind === 'undo') { flush(); report({kind: 'undo'}); status('Last recorded step removed. Restore the app state before repeating that step.'); }
-      if (kind === 'done') { flush(); report({kind: 'finish'}); status('Preparing your demo…'); button.disabled = true; }
+      if (kind === 'done') { flush(); pendingUpload.then(() => report({kind: 'finish'})); status('Preparing your demo…'); button.disabled = true; }
     });
     toolbarRoot.querySelector('form').addEventListener('submit', ev => {
       ev.preventDefault(); flush(); const form = ev.target, text = form.querySelector('input').value.trim();
@@ -241,7 +253,8 @@
       if (!picking || own(ev)) return;
       ev.preventDefault(); ev.stopImmediatePropagation();
       const element = ev.target, selector = spot(element);
-      if (picking === 'blur') { report({kind: 'blur', selector}); status('Selected element will be blurred in every take.'); }
+      if (picking === 'hover') { send({kind:'hover', where:locate(element), fallbacks:window.__reshootTargets(element)}); status('Hover added to the story.'); }
+      else if (picking === 'blur') { report({kind: 'blur', selector}); status('Selected element will be blurred in every take.'); }
       else {
         let check = {type: 'visible', target: {css: selector}};
         // The start of what it says, as the suggested checks do: a whole panel's words break on the smallest change

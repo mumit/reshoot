@@ -29,7 +29,7 @@ import re
 import tomllib
 from pathlib import Path
 
-ACTIONS = {'click', 'type', 'select', 'check', 'key', 'scroll', 'navigate', 'wait', 'upload'}
+ACTIONS = {'click', 'type', 'select', 'check', 'key', 'scroll', 'navigate', 'wait', 'upload', 'hover'}
 EXPECT = {'text', 'visible', 'count', 'value', 'url', 'checked'}
 
 
@@ -137,7 +137,7 @@ def validate(entry, allowed):
     kind = entry.get('type')
     if kind not in allowed:
         raise ValueError(f'unsupported operation {kind!r}')
-    options = {'click': set(), 'type': {'text', 'text_env', 'clear'}, 'select': {'option'}, 'check': {'checked'}, 'key': {'key'}, 'scroll': {'dy'},
+    options = {'click': set(), 'hover': set(), 'type': {'text', 'text_env', 'clear'}, 'select': {'option', 'options'}, 'check': {'checked'}, 'key': {'key'}, 'scroll': {'dy'},
                'navigate': {'url'}, 'wait': set(), 'upload': {'file'}, 'text': {'contains'},
                'visible': set(), 'count': {'count'}, 'value': {'value'}, 'url': {'contains'}, 'checked': {'checked'}}
     if unknown := set(entry) - ({'type', 'target', 'timeout', 'fallbacks'} | options[kind]):
@@ -158,7 +158,17 @@ def validate(entry, allowed):
             variable(entry['text_env'])
         elif not isinstance(entry['text'], str):
             raise ValueError('type text must be a string')
-    required = {'select': 'option', 'key': 'key', 'navigate': 'url', 'text': 'contains', 'count': 'count', 'value': 'value', 'upload': 'file', 'url': 'contains'}
+    if kind == 'select':
+        if ('option' in entry) == ('options' in entry):
+            raise ValueError('select needs option or options, exactly one')
+        values = [entry['option']] if 'option' in entry else entry['options']
+        if not isinstance(values, list) or len(values) > 100 or any(not isinstance(value, str) for value in values):
+            raise ValueError('select options needs at most 100 visible option labels')
+    if kind == 'upload':
+        file = entry.get('file')
+        if not isinstance(file, str) or not file or Path(file).is_absolute() or '..' in Path(file).parts:
+            raise ValueError('upload file must be relative to the storyboard, with no parent traversal')
+    required = { 'key': 'key', 'navigate': 'url', 'text': 'contains', 'count': 'count', 'value': 'value', 'upload': 'file', 'url': 'contains'}
     if kind in required and required[kind] not in entry:
         raise ValueError(f'{kind} needs {required[kind]}')
     if kind in ('check', 'checked') and not isinstance(entry.get('checked', True), bool):

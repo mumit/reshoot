@@ -8,6 +8,11 @@ change project files or commands.
 
 ### Added
 
+- TOML demonstrations record multiple-choice labels, explicit **Hover here**,
+  and one synthetic upload whose bytes match a file in project `demo-files/`.
+  Missing or mismatched files leave a blocking draft. Upload assets are hashed
+  and a changed file makes a proposed action draft stale.
+
 - The selected step shows editable **Intended result** beside its exact checks.
   Comparisons separate actions, proof, presentation and observed results, name
   changed input categories, and offer a checked-frame wipe with advisory image

@@ -31,8 +31,12 @@ Do not push, publish, accept demonstration media or recruit outside users.
       cursor-sized changes, redesigns and different dimensions. Proof tests
       verify initial checks, rerender stability, further removals and legacy
       migration. 58 focused fast checks plus documentation checks pass.
-- [ ] Authoring: synthetic file upload, multi-select and hover with recoverable
+- [x] Authoring: synthetic file upload, multi-select and hover with recoverable
       unsupported actions; evaluate popup ownership explicitly.
+      29 focused fast checks and two real browser author/replay checks pass.
+      Popup ownership remains explicitly unsupported: another tab needs separate
+      cursor, timing, evidence and check ownership. Drafts block instead of
+      silently discarding it. This evaluation does not add general popup capture.
 - [ ] Studio: one prominent next action and contextual secondary tools.
 - [ ] Environment: pinned browser/CI path and source-install diagnostics.
 - [ ] Playwright: bounded explicit-step adapter using the same run/evidence model.

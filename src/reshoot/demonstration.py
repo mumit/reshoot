@@ -8,6 +8,8 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
+from reshoot import auth
+from reshoot.artifacts import digest
 from reshoot.workspace import History, put, quote, save_many, tables
 
 
@@ -165,7 +167,7 @@ def finish(data, calls):
     from reshoot import rec, story
     root, meta = data['root'], data['meta']
     recorded = root / 'recorded.toml'
-    rec.write_toml(recorded, data['board']['url'], data['board'].get('size', '1280x720@1'), calls)
+    rec.write_toml(recorded, data['board']['url'], data['board'].get('size', '1280x720@1'), calls, asset_root=data['board_path'].parent)
     recorded.chmod(0o600)
     captured = story.load(recorded)['beat'][:-1]
     steps = rec.steps_from(calls, include_tab=True)
@@ -182,6 +184,7 @@ def finish(data, calls):
     after = root / 'after.toml'
     after.write_text(text); after.chmod(0o600)
     validate_change(data['board'], story.load(after), meta)
+    meta['assets'] = {entry['file']: digest(data['board_path'].parent / entry['file']) for entry in actions if entry['type'] == 'upload'}
     meta.update(status='proposed', message='Review the action changes, then use them or discard this draft.')
     write(root / 'draft.json', meta)
     return meta['id']
@@ -189,7 +192,7 @@ def finish(data, calls):
 
 def fail(data, error):
     from reshoot.safety import redact
-    data['meta'].update(status='failed', message=redact(str(error)) or 'Demonstration interrupted. Your story is kept.')
+    data['meta'].update(status='failed', message=redact(auth.public_error(str(error), data.get('board', {}))) or 'Demonstration interrupted. Your story is kept.')
     write(data['root'] / 'draft.json', data['meta'])
 
 
@@ -233,6 +236,10 @@ def read(project, ident, token=None):
     snapshot = History(data['paths']).snapshot()
     stale = any((hashlib.sha256(value).hexdigest() if value is not None else None) != meta['expected'][name(path, data['folder'])]
                 for path, value in snapshot.items())
+    for filename, expected in meta.get('assets', {}).items():
+        asset = (data['board_path'].parent / filename).resolve()
+        if not asset.is_relative_to(data['board_path'].parent) or not asset.is_file() or digest(asset) != expected:
+            stale = True
     after = None
     if meta['status'] == 'proposed':
         if (root / 'after.toml').stat().st_size > 2 * 1024 * 1024:
@@ -270,7 +277,7 @@ def describe(entry):
         if match:
             label = re.sub(r'\\(.)', r'\1', match[1]); break
     kind = entry['type']
-    value = next((entry[key] for key in ('text', 'key', 'option', 'url', 'dy', 'checked') if key in entry), None)
+    value = next((entry[key] for key in ('text', 'key', 'option', 'options', 'file', 'url', 'dy', 'checked') if key in entry), None)
     detail = f' {json.dumps(value, ensure_ascii=False)}' if value is not None else ''
     words = {'type':'Type', 'key':'Press', 'click':'Click', 'select':'Choose', 'check':'Set checked',
              'scroll':'Scroll', 'navigate':'Open'}.get(kind, kind.capitalize())

@@ -90,13 +90,18 @@ async def action(page, entry, events, root, hand=None):
     elif kind == 'select':
         if not hand:
             await page.wait_for_timeout(250)  # let the cursor rest on the control before the choice changes
-        await ready(lambda **kw: item.select_option(entry['option'], **kw))
+        await ready(lambda **kw: item.select_option(label=entry.get('options', [entry['option']] if 'option' in entry else []), **kw))
+    elif kind == 'hover':
+        await ready(item.hover)
     elif kind == 'check':
         await ready(lambda **kw: item.set_checked(entry.get('checked', True), **kw))
     elif kind == 'key':
         await ready(lambda **kw: item.press(entry['key'], **kw))
     elif kind == 'upload':
-        await ready(lambda **kw: item.set_input_files(str((root / entry['file']).resolve()), **kw))
+        file = (root / entry['file']).resolve()
+        if not file.is_relative_to(root.resolve()) or not file.is_file():
+            raise ValueError('Upload needs an existing demo file inside the storyboard folder.')
+        await ready(lambda **kw: item.set_input_files(str(file), **kw))
     events.append((time.monotonic(), {'kind': 'act', 'phase': 'end', 'rect': rect}))
 
 

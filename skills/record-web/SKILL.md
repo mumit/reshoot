@@ -75,3 +75,5 @@ Older takes use a Python storyboard; `../../examples/notes/storyboard.py` from t
 - **A recorded storyboard is a draft.** Read its selectors: one that matches by position breaks first.
 - **A link to a new page** keeps the overlay, caption and cursor. In Python, code after the click in the same beat doesn't run: put it in the next beat.
 - **Page errors** are printed at the end and fail the take. They often mean a beat ran before the page was ready.
+
+For upload, multi-select and hover authoring, follow [demo files](https://github.com/mumit/reshoot/blob/main/guide/projects.md#record-a-demo-upload-or-multiple-choice). Use only synthetic project files.

@@ -144,13 +144,14 @@ To try another recording size before saving it, run
 |---|---|---|
 | `click` | `target` | Glides the cursor there and clicks |
 | `type` | `target`, `text`, `clear` (`true`) | Clicks the field, clears it and types |
-| `select` | `target`, `option` | Picks a dropdown option by value or label |
+| `select` | `target`, `option` or `options` | Picks a dropdown option by value or label |
 | `check` | `target`, `checked` (`true`) | Sets a checkbox or radio button |
 | `key` | `target`, `key` | Presses a key, such as `"Enter"` |
 | `scroll` | `dy` (`300`) | Scrolls down `dy` pixels |
 | `navigate` | `url` | Opens a page |
 | `wait` | `target` | Waits until the target is visible |
-| `upload` | `target`, `file` | Uploads a demo file |
+| `upload` | `target`, `file` | Uploads an existing demo file relative to the storyboard, inside its folder |
+| `hover` | `target` | Moves the native pointer onto a control |
 
 ### Demo login and initial state
 
@@ -421,3 +422,18 @@ folder, and can also have:
 - `[keep]`, copies made by every run, such as `"takes/final.mp4" = "docs/demo.mp4"`.
 
 `reshoot run --help` shows one.
+
+### Record a demo upload or multiple choice
+
+Before recording, put the synthetic file in `demo-files/` beside the storyboard.
+Select that identical file in the app. The recorder checks its hash and writes
+only the local reference; it never copies a file from your computer. A missing or
+different file leaves a blocking `recording_issue` draft. Add the right demo file
+and demonstrate the step again. The first version supports one file under 20 MB
+on a secure page, including localhost. Review the upload path in the action draft.
+
+A multiple-choice control records its selected labels as `options = ["Bug", "Feature"]`.
+Use an empty array to clear the selection. **Hover here** in the toolbar lets you
+click a control to record a hover without activating it. Inspect the hover result
+and add a result check. Drops, closed shadow roots and additional tabs still need
+a different supported workflow; their blocking drafts are kept.

@@ -78,8 +78,10 @@ with demo data, using **Check result** for the result, then choose **Done**.
 Review the draft and choose **Use these actions** or **Discard draft**.
 Replacing keeps the step's words, timing and result checks.
 
-Change iframes, popups, file selection, drops, passwords and blurs in the story
-file. Add a new step to a custom cut under **Your cut**.
+Put synthetic upload files in `demo-files/` beside the storyboard before
+showing them. Multiple choices record their labels. **Hover here** records the
+selected control without activating it. Change iframes, popups, drops, passwords
+and blurs in the story file. Add a new step to a custom cut under **Your cut**.
 
 ### See layout changes as you edit
 

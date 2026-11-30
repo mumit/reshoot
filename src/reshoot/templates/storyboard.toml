@@ -4,6 +4,11 @@ url = "http://127.0.0.1:8765/"
 size = "1280x720@1"
 seed = 1
 
+[[initial]]
+type = "count"
+target = {css = "#list li"}
+count = 3
+
 [[beat]]
 id = "intro"
 caption = "Find a note by its words"

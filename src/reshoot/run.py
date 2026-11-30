@@ -44,6 +44,10 @@ from pathlib import Path
 from reshoot.safety import describe, redact
 
 
+class ResetError(RuntimeError):
+    pass
+
+
 def answers(url, ready=False):
     try:
         with urllib.request.urlopen(url, timeout=2) as response:
@@ -65,7 +69,7 @@ def tail(log, lines=15):
 
 def start_app(app, log=None):
     url = app.get("url")
-    if url and answers(url):
+    if app.get('run') and url and answers(url):
         from urllib.parse import urlsplit
         parts = urlsplit(url)
         # A loopback address is safe to print; anything else stays redacted.
@@ -74,9 +78,16 @@ def start_app(app, log=None):
         raise SystemExit(f"something is already answering at {where}: stop it, or change the port in [app] and the "
                          "storyboard's url, so the takes show the app this shoot starts")
     if app.get('reset'):
-        code = execute(['sh', '-c', app['reset']], app.get('reset_timeout', 30), app.get('cwd'))
+        try:
+            code = execute(['sh', '-c', app['reset']], app.get('reset_timeout', 30), app.get('cwd'))
+        except subprocess.TimeoutExpired:
+            raise ResetError('demo data reset timed out; check [app] reset and reset_timeout before recording') from None
         if code:
-            raise RuntimeError('demo data reset failed')
+            raise ResetError(f'demo data reset failed (exit {code}); repair [app] reset before recording')
+    if not app.get('run'):
+        if url and not answers(url, ready=True):
+            raise RuntimeError('the demo app is not ready after reset; start it or check [app] url')
+        return None
     print("starting the demo app", flush=True)
     # The app's own output, such as a server's request log, goes to a file in the run folder, not between reshoot's.
     out = open(log, 'ab') if log else None
@@ -426,6 +437,7 @@ def main(a):
         event('completed')
     except (Exception, SystemExit, KeyboardInterrupt) as e:
         report['errors'].append(redact(str(e)) or type(e).__name__)
+        report['failure_kind'] = 'reset' if isinstance(e, ResetError) else 'setup' if not report['steps'] else 'task'
         failure = 'run failed: ' + report['errors'][-1]
         interrupted = isinstance(e, KeyboardInterrupt)
     finally:
@@ -450,6 +462,8 @@ def main(a):
         for metadata in metadata_files:
             try:
                 result = json.loads(metadata.read_text())
+                if result.get('status') == 'failed' and result.get('failure_kind'):
+                    report['failure_kind'] = result['failure_kind']
                 if result.get('failure'):
                     report.setdefault('repairs', []).append(result['failure'])
                 incomplete = incomplete or result.get('status') != 'completed'

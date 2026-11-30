@@ -1,5 +1,8 @@
 schema_version = 1
 inputs = ["index.html", "about.html"]
+[demo]
+environment = "Bundled synthetic notes"
+stateless = true
 [app]
 run = "python3 -m http.server 8765 --bind 127.0.0.1"
 url = "http://127.0.0.1:8765/"

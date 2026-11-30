@@ -8,6 +8,15 @@ change project files or commands.
 
 ### Added
 
+- `reshoot preflight PROJECT` checks the declared synthetic environment across
+  two complete previews, with explicit initial-state checks. **Demo starting
+  state** in the studio shows the outcome and starts this check. Persistent
+  demos require a reset; stateless demos declare that loading restores the data.
+- Demo authentication supports private `.auth/` state, app-origin header and
+  local-storage environment references, and off-camera `text_env` input. Missing
+  credentials and expired initial state stop before the task. `reshoot auth
+  login` saves a fresh demo login interactively. Authentication values are kept
+  out of diagnostic messages; state files are excluded from exports.
 - **Try a narrower recording view** replays the complete task in a separate
   preview before changing the project. Inspect it, then save the view with Undo
   support and record again. The CLI equivalent is `preview --view-size SIZE`.

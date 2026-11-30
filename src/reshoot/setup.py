@@ -60,6 +60,24 @@ def inspect(config=None, probe=False, versions=True):
         importlib.invalidate_caches()
         tools['playwright'] = 'installed' if importlib.util.find_spec('playwright') else None
         row('playwright', 'Browser recording support', tools['playwright'])
+        if config:
+            from reshoot import auth, story
+            for i, take in enumerate(shoot.get('take', [])):
+                path = Path(config).resolve().parent / take.get('web', '')
+                if path.suffix != '.toml' or not path.is_file():
+                    continue
+                board = story.load(path)
+                if not board.get('auth') and not auth.references(board):
+                    continue
+                detail = ''
+                try:
+                    auth.context_options(board, path.parent)
+                    for name in auth.references(board):
+                        auth.environment(name)
+                except (ValueError, OSError) as error:
+                    detail = auth.public_error(str(error), board)
+                row(f'auth-{i}', 'Demo authentication', not detail, detail)
+                checks[-1]['action'] = 'Set the named demo environment variables, or save a fresh login with reshoot auth login --project PROJECT.'
     required_text = 'check' in shoot and shoot['check'].get('scan', True)
     engine = shoot.get('check', {}).get('ocr')
     engine_error, reader = '', None
@@ -180,7 +198,8 @@ def fingerprint(config, report):
     values = {'config': Path(config).read_text(), 'tools': stats, 'python': sys.executable,
               'env': {name: os.environ.get(name) for name in ('PATH', 'RESHOOT_CHROME', 'RESHOOT_CHROME_FLAGS', 'RESHOOT_OCR')},
               'ocr': report['ocr_backend'], 'detectors': report['detectors'], 'text_reader': report.get('text_reader'),
-              'reshoot': installed('reshoot'), 'playwright': installed('playwright')}  # an upgrade checks again
+              'reshoot': installed('reshoot'), 'playwright': installed('playwright'),
+              'authentication': [row for row in report.get('checks', []) if row['id'].startswith('auth-')]}  # an upgrade checks again
     return hashlib.sha256(json.dumps(values, sort_keys=True).encode()).hexdigest()
 
 

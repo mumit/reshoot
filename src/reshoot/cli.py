@@ -10,7 +10,7 @@ class Examples(argparse.HelpFormatter):
 
 
 # The order a newcomer meets the commands in; reshoot --help lists them this way.
-GROUPS = [('Start here', ['create', 'studio', 'status', 'doctor', 'upgrade']),
+GROUPS = [('Start here', ['create', 'studio', 'status', 'doctor', 'auth', 'preflight', 'upgrade']),
           ('Record and review', ['preview', 'run', 'recut', 'runs', 'review', 'accept', 'export', 'compare', 'repair']),
           ('Shape the video', ['step', 'recipe', 'style', 'frame', 'audio', 'sequence', 'screenshot', 'tour']),
           ('Lower level', ['init', 'rec', 'web', 'window', 'edit', 'check', 'gif', 'last-change', 'skills'])]
@@ -180,6 +180,19 @@ def main(argv=None):
     p.add_argument('--json', action='store_true', help='print paths, versions and detectors as JSON')
     p.add_argument('--probe', action='store_true', help='also test capture/encoding/text recognition using only temporary synthetic data')
     p.set_defaults(run=project.doctor)
+    from reshoot import auth, preflight
+    p = sub.add_parser('auth', help='save a demo login in a fresh browser profile',
+                       description='Save only synthetic demo-account authentication. Login opens a fresh browser and waits for you in an interactive terminal. State stays private under .auth/ and is not exported.\n\n    reshoot auth login --project demo')
+    actions = p.add_subparsers(dest='operation', required=True)
+    login = actions.add_parser('login', help='sign in, press Enter and save private demo state')
+    login.add_argument('--project', default='demo')
+    login.add_argument('--state', default='.auth/demo.json', help='private state file under the storyboard\'s .auth/ folder')
+    login.set_defaults(run=auth.login)
+    p = sub.add_parser('preflight', help='check a declared demo starting state across two complete previews',
+                       description='Record the complete task twice with its result and initial-state checks. Declare [demo] environment and [app] reset, or stateless = true for a task restored by loading the page. Keeps reports under takes/preflight/. Does not accept media.\n\n    reshoot preflight demo --json')
+    p.add_argument('project', nargs='?', default='demo')
+    p.add_argument('--json', action='store_true')
+    p.set_defaults(run=preflight.main)
     p = sub.add_parser('upgrade', help='install the newest reshoot, or a chosen version, the way this one was installed',
                        description='Install the newest reshoot from PyPI, keeping the extras you installed, such as '
                        'browser or kokoro. It says what it will run and asks first. It runs uv or pipx for those '

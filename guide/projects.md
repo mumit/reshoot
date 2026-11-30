@@ -41,7 +41,9 @@ review = "review"
 | `schema_version` | required | `1`. Without it the file is a [legacy shoot](#legacy-shoot-files) |
 | `inputs` | none | Demo data files inside the project; a change makes **Update preview** record again |
 | `timeout` | `600` | Seconds for app startup, takes and edit together |
-| `[app] run` | none | Shell command that starts the app, from this folder. Without `[app]`, a running server is used |
+| `[demo] environment` | none | Short description of the synthetic account, database or app used for repeatability checks |
+| `[demo] stateless` | `false` | Declare `true` only when loading the page restores all demo state; otherwise configure reset and initial-state checks |
+| `[app] run` | none | Shell command that starts the app, from this folder. Omit it to reset an already running demo server without owning that server |
 | `[app] url` | required with `run` | Recording waits until this answers; nothing may answer before |
 | `[app] timeout` | `60` | Seconds to wait for `url` |
 | `[app] reset` | none | Shell command that resets demo data before startup |
@@ -149,6 +151,49 @@ To try another recording size before saving it, run
 | `navigate` | `url` | Opens a page |
 | `wait` | `target` | Waits until the target is visible |
 | `upload` | `target`, `file` | Uploads a demo file |
+
+### Demo login and initial state
+
+For a running app, `reshoot auth login --project demo` opens a fresh browser and
+waits for you to sign in with a synthetic account. Press Enter in the terminal
+to save private `.auth/demo.json` state and its reference. Do not commit that
+folder. The command never uses your existing browser profile.
+
+Use environment references for unattended login instead of writing credentials
+in the story:
+
+```toml
+[auth.headers]
+Authorization = {env = "DEMO_AUTHORIZATION"}
+
+[auth.local_storage]
+authToken = {env = "DEMO_AUTH_TOKEN"}
+
+[[initial]]
+type = "text"
+target = {test_id = "demo-ready"}
+contains = "Ready"
+```
+
+| Field | Does |
+|---|---|
+| `[auth] state` | Loads saved state under the storyboard's `.auth/` folder |
+| `[auth.headers] NAME = {env = "VARIABLE"}` | Adds the header only to requests at the app URL's origin |
+| `[auth.local_storage] KEY = {env = "VARIABLE"}` | Sets the key only at that same origin before page scripts |
+| `type` action `text_env` | Types a named environment variable instead of `text`; useful in off-camera setup |
+| `[[initial]]` | Uses the result-check fields below after setup and before recording, including partial replay |
+
+Set the named variables in the environment running reshoot. A missing variable
+stops setup. Initial checks should establish the logged-in state and reset data;
+an expired login or wrong initial state stops before the story. Password masking
+and page blur still matter if a credential field is visible during the task.
+
+In `reshoot.toml`, describe `[demo] environment` and configure `[app] reset` for
+persistent data. Then run `reshoot preflight demo`. It records two complete
+previews with the same source and retains a report under `takes/preflight/`.
+For an app restored entirely by reloading, declare `[demo] stateless = true`.
+Passing proves the declared checks passed twice, not that remote state or every
+pixel is deterministic. See the [persistent synthetic fixture](../examples/stateful-notes/README.md).
 
 ### Result checks
 

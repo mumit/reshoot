@@ -6,6 +6,7 @@ import tomllib
 from pathlib import Path
 
 LABELS = {'project': 'Project settings', 'story': 'Story', 'edit': 'Cut, look or audio', 'input': 'Demo data',
+          'auth': 'Demo login state',
           'capture_asset': 'Files used by the task', 'caption_asset': 'Caption font', 'soundtrack': 'Music',
           'edit_asset': 'Card images or fonts'}
 
@@ -46,6 +47,9 @@ def snapshot(project):
         add(f'take:{i}', 'story', board_path)
         if 'web' in take and board_path.suffix == '.toml' and board_path.is_file():
             board = tomllib.loads(board_path.read_text())
+            if state := board.get('auth', {}).get('state'):
+                from reshoot.auth import state_path
+                add(f'auth:{i}', 'auth', state_path(board_path.parent, state))
             if board.get('caption', {}).get('font'):
                 add(f'caption-font:{i}', 'caption_asset', board_path.parent / board['caption']['font'])
             actions = [*board.get('setup', []), *(action for beat in board.get('beat', []) for action in beat.get('action', []))]
@@ -79,8 +83,8 @@ def capture_inputs(before, current):
     """Bind fixture/upload bytes after app reset, without adopting concurrent edits to recording scripts."""
     if not before or not current:
         return before
-    refreshed = {row['key']: row for row in current['files'] if row['kind'] in ('input', 'capture_asset')}
-    rows = [refreshed.get(row['key'], row) if row['kind'] in ('input', 'capture_asset') else row for row in before['files']]
+    refreshed = {row['key']: row for row in current['files'] if row['kind'] in ('input', 'capture_asset', 'auth')}
+    rows = [refreshed.get(row['key'], row) if row['kind'] in ('input', 'capture_asset', 'auth') else row for row in before['files']]
     return {**before, 'files': rows, 'sha256': hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest()}
 
 
@@ -99,8 +103,8 @@ def capture_changes(project, run, current=None):
         kinds.add('input')
     capture_state = inputs.get('capture_state')
     if capture_state:
-        old = {row['key']: row for row in capture_state['files'] if row['kind'] in ('input', 'capture_asset')}
-        new = {row['key']: row for row in (current or snapshot(project))['files'] if row['kind'] in ('input', 'capture_asset')}
+        old = {row['key']: row for row in capture_state['files'] if row['kind'] in ('input', 'capture_asset', 'auth')}
+        new = {row['key']: row for row in (current or snapshot(project))['files'] if row['kind'] in ('input', 'capture_asset', 'auth')}
         kinds.update((new.get(key) or old[key])['kind'] for key in old.keys() | new.keys() if old.get(key) != new.get(key))
     for take in data.get('take', []):
         if not str(take.get('web', '')).endswith('.toml'):
@@ -182,9 +186,10 @@ ACTION_LABELS = {
     'audition': 'Audition saved line', 'edit': 'Edit the project', 'accept': 'Accept this recording',
     'cancel': 'Cancel update',
     'view': 'Try recording view',
+    'preflight': 'Check repeatability',
 }
-RECORDING_ACTIONS = {'update', 'run', 'preview', 'from', 'recut', 'repair', 'demonstrate', 'view'}
-CREATION_BLOCKS = {'update', 'run', 'preview', 'from', 'recut', 'view'}
+RECORDING_ACTIONS = {'update', 'run', 'preview', 'from', 'recut', 'repair', 'demonstrate', 'view', 'preflight'}
+CREATION_BLOCKS = {'update', 'run', 'preview', 'from', 'recut', 'view', 'preflight'}
 
 
 def permissions(*, creating=False, tools=None, session=None, job=None, has_run=False,

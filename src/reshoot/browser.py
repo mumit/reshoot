@@ -74,15 +74,17 @@ async def action(page, entry, events, root, hand=None):
     if kind == 'click':
         await ready(item.click)
     elif kind == 'type':
+        from reshoot.auth import environment
+        text = environment(entry['text_env']) if 'text_env' in entry else entry['text']
         await ready(item.click)
         if entry.get('clear', True):
             await ready(lambda **kw: item.fill('', **kw))
         if not hand:
-            for ch in entry['text']:
+            for ch in text:
                 await ready(lambda **kw: item.press_sequentially(ch, **kw))
                 await page.wait_for_timeout(65)
         else:  # an uneven rhythm, a little longer after a space
-            for ch in entry['text']:
+            for ch in text:
                 await ready(lambda: page.keyboard.type(ch), timed=False)
                 await page.wait_for_timeout(1000 / hand['typing'] * (0.55 + hand['random']() * 0.9) + (70 if ch == ' ' else 0))
     elif kind == 'select':
@@ -197,6 +199,9 @@ async def capture(board, a, frames, out, metadata, spoken):
     events, beats, pending, assets, resources = [], {}, [], [], []
     clock = None
     root = Path(a.storyboard).resolve().parent
+    from reshoot import auth
+    metadata['stage'] = 'checking demo authentication'
+    authentication = auth.context_options(board, root)
     async with async_playwright() as pw:
         try:
             # Without these flags the screencast sends frames at the page's CSS size whatever the pixel ratio, so @2
@@ -208,13 +213,20 @@ async def capture(board, a, frames, out, metadata, spoken):
             raise RuntimeError(f'Chrome could not start: {redact(str(e).splitlines()[0])}. If this runs inside an agent\'s '
                                'sandbox, such as Codex\'s, Chrome is usually what the sandbox blocks: run the reshoot '
                                'command outside it, with the harness\'s approval') from None
-        context = await browser.new_context(viewport={'width': w, 'height': h}, device_scale_factor=cap_dpr,
-                                            color_scheme=a.theme or board.get('theme', 'dark'), locale='en-US', timezone_id='UTC',
-                                            is_mobile=bool(a.mobile or board.get('mobile')), has_touch=bool(a.mobile or board.get('mobile')))
+        try:
+            context = await browser.new_context(viewport={'width': w, 'height': h}, device_scale_factor=cap_dpr,
+                                                color_scheme=a.theme or board.get('theme', 'dark'), locale='en-US', timezone_id='UTC',
+                                                is_mobile=bool(a.mobile or board.get('mobile')), has_touch=bool(a.mobile or board.get('mobile')),
+                                                **authentication)
+        except Exception:
+            if authentication:
+                raise ValueError('Saved demo login state could not be loaded. Save a fresh login with reshoot auth login.') from None
+            raise
+        await auth.initialize(context, board, a.url or board.get('url', 'http://localhost:8000/'))
         page = await context.new_page()
         metadata['browser'] = browser.version
         errors = []
-        page.on('pageerror', lambda e: errors.append(redact(str(e))))
+        page.on('pageerror', lambda e: errors.append(redact(auth.public_error(str(e), board))))
         await page.expose_binding('__reshoot', lambda source, payload: events.append((time.monotonic(), json.loads(payload))))
         cursor = board.get('cursor', {})
         hand = {'typing': cursor.get('typing', 13), 'random': __import__('random').Random(board.get('seed', 1)).random}
@@ -288,6 +300,16 @@ async def capture(board, a, frames, out, metadata, spoken):
             await bounded(page.evaluate('document.fonts.ready'), 'waiting for fonts')
             for index, entry in enumerate(board.get('setup', []), 1):
                 await perform(entry, 'setup', index, ids[0])
+            metadata['initial'] = []
+            for index, entry in enumerate(board.get('initial', []), 1):
+                metadata['stage'] = f'checking initial state {index}'
+                try:
+                    await assertion(page, entry)
+                except Exception as error:
+                    metadata['initial'].append({'index': index, 'status': 'failed'})
+                    raise ValueError(f'Demo initial state check {index} failed. Check the demo login and reset before running the task: '
+                                     + auth.public_error(str(error), board)) from None
+                metadata['initial'].append({'index': index, 'status': 'passed'})
             for previous in board['beat'][:split]:
                 if previous.get('recording_issue'):
                     raise ValueError(f'Unresolved step {previous["id"]}: {previous["recording_issue"]}')
@@ -364,14 +386,16 @@ async def capture(board, a, frames, out, metadata, spoken):
             except Exception:
                 pass
             where = f'beat {current!r}' if current else 'opening the storyboard url'
+            if not current and metadata.get('stage', '').startswith('checking initial state'):
+                where = 'checking the demo initial state'
             if message := metadata.get('failure', {}).get('message'):
-                metadata['failure']['detail'] = redact(str(e))
+                metadata['failure']['detail'] = redact(auth.public_error(str(e), board))
                 raise RuntimeError(f'step {current!r} stopped: it {message}' if current else f'{where} failed: it {message}') from None
             hint = ''
             if 'ERR_UNSAFE_PORT' in str(e):
                 hint = ('. Chrome refuses some ports, such as 5060 and 6000: run the app on another port, or set '
                         'RESHOOT_CHROME_FLAGS=--explicitly-allowed-ports=PORT')
-            raise RuntimeError(f'{where} failed: {redact(str(e))}{hint}') from None
+            raise RuntimeError(f'{where} failed: {redact(auth.public_error(str(e), board))}{hint}') from None
         finally:
             cdp.remove_listener('Page.screencastFrame', frame_handler)
             page.remove_listener('response', resource_handler)
@@ -441,7 +465,10 @@ def main(a):
         if isinstance(e, asyncio.TimeoutError):  # the whole take ran over: say where it was
             e = RuntimeError(f'the take ran over its {board.get("timeout", 600)} s timeout while '
                              f'{metadata.get("stage", "starting Chrome")}; raise timeout in the storyboard if it needs longer')
-        metadata['error'] = redact(str(e)) or type(e).__name__
+        from reshoot.auth import public_error
+        metadata['error'] = redact(public_error(str(e), board)) or type(e).__name__
+        metadata['failure_kind'] = ('initial-state' if any(row['status'] == 'failed' for row in metadata.get('initial', [])) else
+                                    'authentication' if metadata.get('stage') == 'checking demo authentication' else 'task')
         metadata['status'] = 'failed'  # also when encoding or captions failed after the steps all ran: there is no take
         raise ValueError(metadata['error']) from None
     finally:

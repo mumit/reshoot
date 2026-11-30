@@ -16,8 +16,12 @@ Do not push, publish, accept demonstration media or recruit outside users.
       checks pass. The studio trial plays, saves and undoes in a headless browser
       with no page errors or mobile overflow. Rebuilt and inspected the visual
       gallery and encoded samples. Trial artifacts remain under ignored takes/.
-- [ ] Repeatability: demo auth, environment references, initial-state checks,
+- [x] Repeatability: demo auth, environment references, initial-state checks,
       reset diagnostics and two consecutive checked runs.
+      Three real browser integrations pass, including two runs of a persistent
+      authenticated fixture, expired login, reset failure and origin-scoped
+      headers. 106 focused fast checks pass. Private saved state is excluded
+      from source history and exports; the repeatability result stays local.
 - [ ] Proof: editable intended outcomes beside exact checks and retained checks.
 - [ ] Comparison: input categories, task/check/result/visual classification,
       frame wipe and advisory perceptual feedback.

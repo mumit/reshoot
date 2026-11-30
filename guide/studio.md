@@ -150,6 +150,14 @@ recording view** to save it. Undo restores the old view. Choose **Update preview
 to record the saved project, then make a fresh final. A trial cannot be accepted
 or exported as the finished demo.
 
+## Check the demo starting state
+
+Under **Whole video**, open **Demo starting state** and choose **Check
+repeatability** after configuring the synthetic environment, reset and login.
+It runs the complete task twice and shows the last outcome. A changed task
+requires another check. See [demo login and initial state](projects.md#demo-login-and-initial-state)
+for setup. Successful previews still need final recording and review.
+
 ## Balance the sound
 
 In **Audio**, choose a **Voice** and a **Music track**.
@@ -254,6 +262,7 @@ Run `reshoot recut demo/latest` or `reshoot preview demo/reshoot.toml` after.
 | Framing | `reshoot frame set 1 --fit crop --x 50 --view-width 390`, `frame check demo/latest` |
 | Recording view | `reshoot frame record --size 640x480@2` |
 | Try a narrower recording view | `reshoot preview demo/reshoot.toml --view-size 640x480@2` |
+| Check repeatability | `reshoot preflight demo` |
 | Audio | `reshoot audio set --beat search --text '...'`, `audio audition search` |
 | Screenshots | `reshoot screenshot set search-result --beat search --alt '...'` |
 | Clickable tour | `reshoot tour create --title '...'`, `tour set 1 --text '...'` |

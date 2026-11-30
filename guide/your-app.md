@@ -71,6 +71,12 @@ demo data. Stop any server already on that port.
 
 ### With only a URL
 
+For recurring tasks with login or persistent data, configure
+[demo login and initial state](projects.md#demo-login-and-initial-state) and run
+`reshoot preflight demo` before relying on repeated recordings. For a running
+server, `[app] reset` can be used without `[app] run`; reshoot resets only the
+declared demo data and leaves that server running.
+
 Leave out `[app]`; reshoot records the site at the URL, local or hosted. Use a
 test account with made-up data. Without a reset, each recording adds another
 saved item, so check that the new item is shown rather than an exact total.

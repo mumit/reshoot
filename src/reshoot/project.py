@@ -159,7 +159,7 @@ def init(a):
             text = text.replace('demo/', f'{(root.as_posix() if here.startswith("..") else Path(here).as_posix()).rstrip("/")}/')
         (root / name).write_text(text)
     if not (root / '.gitignore').exists():  # recordings are remade from the source; demo/accepted/ is what to keep
-        (root / '.gitignore').write_text('/takes/\n')
+        (root / '.gitignore').write_text('/takes/\n/.auth/\n')
     if not getattr(a, 'quiet', False):
         print(f'Created {root}. Read BRIEF.md, then run reshoot doctor --config {root / "reshoot.toml"}.')
     return 0

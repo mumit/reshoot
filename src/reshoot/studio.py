@@ -425,6 +425,9 @@ def view(folder, take, config, run=None):
     data['journey'] = workflow(config, folder, take, run, context=data)
     data['downloads'] = []
     data['trial'] = trial(folder)
+    from reshoot import preflight
+    data['preflight'] = preflight.latest(config)
+    data['demo'] = shoot.get('demo', {})
     from reshoot import framing
     try:
         data['view_trial'] = framing.trial(config)
@@ -805,6 +808,7 @@ def server(a):
                     commands = {'recut': [*cli, 'recut', str(run[0]) if run else '', '--config', str(config)],
                                 'preview': [*cli, 'preview', str(config)], 'run': [*cli, 'run', str(config)],
                                 'from': [*cli, 'preview', str(config), '--from', str(beat)]}
+                    commands['preflight'] = [*cli, 'preflight', str(config)]
                     if kind == 'view':
                         from reshoot.web import parse_size
                         size = body.get('size')
@@ -1254,6 +1258,14 @@ def page(data, accept, seen=0):
 <label>First browser take <select name="size">{''.join(f'<option value="{e(value)}"{" selected" if value == data["recording_size"] else ""}>{e(label)}</option>' for value, label in sizes.items())}</select></label>
 <p class="hint">A narrower view can enlarge app text. Saving this view makes Update preview record the whole task again; its actions and checks stay intact.</p>
 <button type="submit">Save recording view</button> <button type="reset">Reset</button></form>'''
+        checked = data.get('preflight')
+        status = ('No repeatability check yet.' if not checked else
+                  'The saved task changed. Check repeatability again.' if checked.get('stale') else
+                  'Both complete previews passed.' if checked['ok'] else 'The last repeatability check stopped: ' + '; '.join(checked['errors']))
+        recording_box += f'''<details class="repeatability"><summary>Demo starting state</summary>
+<p>{e(data.get('demo', {}).get('environment') or 'Describe the synthetic environment in [demo] environment.')}</p><p>{e(status)}</p>
+<button type="button" data-job="preflight">Check repeatability</button>
+<p class="hint">Runs the full task twice, with the configured reset, login and starting-state checks. Each preview remains available for review; neither is accepted. Configure these in the project before checking.</p></details>'''
         if candidate := data.get('view_trial'):
             recording_box += f'''<details class="view-trial" id="recording-view-trial"><summary>Tried recording view: {e(candidate['size'])}</summary>
 <p>{candidate['checks']} result checks passed. Inspect every step at this view before using it.</p>
@@ -2172,7 +2184,7 @@ SCRIPT = '''(() => {
   const auditionPlayer = document.getElementById('audition-player');
   auditionPlayer.addEventListener('play', () => { if (video) video.pause(); });
   if (video) video.addEventListener('play', () => auditionPlayer.pause());
-  const names = {view:'Trying a recording view', recut: 'Re-cutting', preview: 'Recording a preview', run: 'Recording', from: 'Recording from a step', repair: 'Repairing control', audition: 'Preparing narration', setup:'Checking recording tools', create:'Continuing creation', demonstrate:'Demonstrating new actions in Chrome; choose Done to save a draft'};
+  const names = {preflight:'Checking repeatability', view:'Trying a recording view', recut: 'Re-cutting', preview: 'Recording a preview', run: 'Recording', from: 'Recording from a step', repair: 'Repairing control', audition: 'Preparing narration', setup:'Checking recording tools', create:'Continuing creation', demonstrate:'Demonstrating new actions in Chrome; choose Done to save a draft'};
   let activeJob = null;
   let missed = 0;
   // One failed poll must not leave the page showing a job that may have ended, with every control locked.

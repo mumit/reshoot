@@ -36,6 +36,11 @@ Narration, docs screenshots and tours are set with `reshoot audio`, `reshoot scr
 
 ## Zoom on clicks
 
+Use `[auth]` environment references or private `.auth/` state for demo login,
+and `[[initial]]` checks after setup. Run `reshoot preflight PROJECT` to check
+two complete runs. [Setup fields](../../guide/projects.md#demo-login-and-initial-state)
+cover reset and login; interactive `auth login` waits for a person.
+
 `zoom = true` (`ZOOM = True` in Python, or `--zoom`) follows clicks and typing after capture. It widens for distant actions, quiet spells, new captions and changes outside the view. Page-wide targets stay wide. Captions are drawn after zoom. Inspect the finished frames for hidden results. [Zoom settings and examples](../../guide/look.md#auto-zoom) cover depth, lead, holds and change watching.
 
 ## Python storyboards

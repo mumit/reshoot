@@ -61,7 +61,7 @@ def load(path):
     data = tomllib.loads(Path(path).read_text())
     if data.get('schema_version') != 1:
         raise ValueError('storyboard needs schema_version = 1')
-    if unknown := set(data) - {'schema_version', 'id', 'url', 'size', 'theme', 'zoom', 'blur', 'beat', 'setup', 'voice', 'voice_engine', 'timeout', 'seed', 'mobile', 'caption', 'cursor'}:
+    if unknown := set(data) - {'schema_version', 'id', 'url', 'size', 'theme', 'zoom', 'blur', 'beat', 'setup', 'initial', 'auth', 'voice', 'voice_engine', 'timeout', 'seed', 'mobile', 'caption', 'cursor'}:
         raise ValueError('unknown storyboard option: ' + ', '.join(sorted(unknown)) + '; guide/projects.md lists them')
     if not data.get('beat'):
         raise ValueError('storyboard has no beats')
@@ -110,6 +110,10 @@ def load(path):
             located(f'beat {name!r}, expect {i}', entry, EXPECT)
     for i, entry in enumerate(data.get('setup', []), 1):
         located(f'setup {i}', entry, ACTIONS)
+    from reshoot.auth import validate as validate_auth
+    validate_auth(data.get('auth', {}))
+    for i, entry in enumerate(data.get('initial', []), 1):
+        located(f'initial-state check {i}', entry, EXPECT)
     voice = data.get('voice', {})
     if not isinstance(voice, dict) or any(not isinstance(v, str) or not v.strip() or len(v) > 4000 for v in voice.values()):
         raise ValueError('voice must map beat IDs to nonempty text of at most 4000 characters')
@@ -133,7 +137,7 @@ def validate(entry, allowed):
     kind = entry.get('type')
     if kind not in allowed:
         raise ValueError(f'unsupported operation {kind!r}')
-    options = {'click': set(), 'type': {'text', 'clear'}, 'select': {'option'}, 'check': {'checked'}, 'key': {'key'}, 'scroll': {'dy'},
+    options = {'click': set(), 'type': {'text', 'text_env', 'clear'}, 'select': {'option'}, 'check': {'checked'}, 'key': {'key'}, 'scroll': {'dy'},
                'navigate': {'url'}, 'wait': set(), 'upload': {'file'}, 'text': {'contains'},
                'visible': set(), 'count': {'count'}, 'value': {'value'}, 'url': {'contains'}, 'checked': {'checked'}}
     if unknown := set(entry) - ({'type', 'target', 'timeout', 'fallbacks'} | options[kind]):
@@ -146,7 +150,15 @@ def validate(entry, allowed):
             raise ValueError('fallbacks needs at most 12 target tables beside a target')
         for spec in entry['fallbacks']:
             target(spec)
-    required = {'type': 'text', 'select': 'option', 'key': 'key', 'navigate': 'url', 'text': 'contains', 'count': 'count', 'value': 'value', 'upload': 'file', 'url': 'contains'}
+    if kind == 'type':
+        if ('text' in entry) == ('text_env' in entry):
+            raise ValueError('type needs exactly one of text or text_env')
+        if 'text_env' in entry:
+            from reshoot.auth import variable
+            variable(entry['text_env'])
+        elif not isinstance(entry['text'], str):
+            raise ValueError('type text must be a string')
+    required = {'select': 'option', 'key': 'key', 'navigate': 'url', 'text': 'contains', 'count': 'count', 'value': 'value', 'upload': 'file', 'url': 'contains'}
     if kind in required and required[kind] not in entry:
         raise ValueError(f'{kind} needs {required[kind]}')
     if kind in ('check', 'checked') and not isinstance(entry.get('checked', True), bool):

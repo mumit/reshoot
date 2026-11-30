@@ -12,7 +12,7 @@ def test_init_is_packaged_and_refuses_overwrites(tmp_path):
     assert config.read(tmp_path / 'reshoot.toml')[0]['schema_version'] == 1
     with pytest.raises(ValueError, match='overwritten'):
         project.init(SimpleNamespace(directory=str(tmp_path), url=None))
-    assert (tmp_path / '.gitignore').read_text() == '/takes/\n'  # not demo/accepted/takes/
+    assert (tmp_path / '.gitignore').read_text() == '/takes/\n/.auth/\n'  # not demo/accepted/takes/
     assert f'{tmp_path.as_posix()}/reshoot.toml' in (tmp_path / 'BRIEF.md').read_text()
 
 

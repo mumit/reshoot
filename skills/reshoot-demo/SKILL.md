@@ -52,6 +52,8 @@ start it autonomously. Review with `step show DRAFT --project demo`, then
 explicitly apply or discard. Existing checks stay. Record a fresh preview
 after applying. See [step demonstrations](https://github.com/mumit/reshoot/blob/main/guide/studio.md#show-a-changed-step).
 
+For persistent browser apps, configure [demo login and starting checks](https://github.com/mumit/reshoot/blob/main/guide/projects.md#demo-login-and-initial-state), then run `reshoot preflight PROJECT`. `reshoot auth login --project PROJECT` waits for a person; never start it unattended. Use environment references for unattended demo credentials.
+
 ## Write a native macOS project
 
 Save a brief, capture recipe and edit script in a demo folder. Check Screen Recording permission. Use `reshoot window --list`, then `reshoot window APP NEW_TAKE.mov --id ID -s SECONDS` with a fresh ID and output each take. Drive only the demo app with app-specific automation or the owner's hands. Native capture has no overlay or result checks; versioned projects support web/VHS only. Export with `reshoot edit EDIT.toml NEW_TAKE.mov`. See [native capture](https://github.com/mumit/reshoot/blob/main/guide/macos-window.md).

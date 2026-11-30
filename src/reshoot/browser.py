@@ -5,7 +5,7 @@ import json
 import os
 import time
 from pathlib import Path
-from reshoot import captions, story, web, zoom
+from reshoot import captions, differences, story, web, zoom
 from reshoot.artifacts import Frames, digest
 from reshoot.safety import redact
 
@@ -339,6 +339,7 @@ async def capture(board, a, frames, out, metadata, spoken):
                     raise ValueError(f'Unresolved step {current}: {beat["recording_issue"]}. Repair it in the storyboard before recording.')
                 start = beats[current] = time.monotonic()
                 result = {'id': current, 'purpose': beat.get('purpose'), 'caption': beat.get('caption'),
+                          **differences.signatures(beat),
                           'definition_sha256': __import__('hashlib').sha256(json.dumps(beat, sort_keys=True).encode()).hexdigest(),
                           'checks': [{k: v for k, v in entry.items() if k not in ('timeout', 'fallbacks')} for entry in beat.get('expect', [])],
                           'status': 'running', 'expectations': []}
@@ -454,6 +455,7 @@ def main(a):
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     metadata = {'schema_version': 1, 'video': out.name, 'status': 'failed', 'story_id': board.get('id', Path(a.storyboard).stem), 'story_sha256': digest(a.storyboard), 'beats': [],
+                'initial_checks': [{k: v for k, v in entry.items() if k not in ('timeout', 'fallbacks')} for entry in board.get('initial', [])],
                 'recording_settings_sha256': __import__('hashlib').sha256(json.dumps(
                     story.recording_settings(board), sort_keys=True).encode()).hexdigest()}
     from reshoot.voice import prepare

@@ -11,7 +11,7 @@ class Examples(argparse.HelpFormatter):
 
 # The order a newcomer meets the commands in; reshoot --help lists them this way.
 GROUPS = [('Start here', ['create', 'studio', 'status', 'doctor', 'auth', 'preflight', 'upgrade']),
-          ('Record and review', ['preview', 'run', 'recut', 'runs', 'review', 'accept', 'export', 'compare', 'repair']),
+          ('Record and review', ['preview', 'run', 'recut', 'runs', 'review', 'accept', 'export', 'compare', 'proof', 'repair']),
           ('Shape the video', ['step', 'recipe', 'style', 'frame', 'audio', 'sequence', 'screenshot', 'tour']),
           ('Lower level', ['init', 'rec', 'web', 'window', 'edit', 'check', 'gif', 'last-change', 'skills'])]
 
@@ -264,6 +264,17 @@ def main(argv=None):
     p.add_argument('--out', help='write the comparison JSON here instead of printing it')
     p.add_argument('--markdown', metavar='FILE', help='also write a short Markdown summary, such as for a pull request')
     p.set_defaults(run=lambda a: (review.compare(a), 0)[1])
+    from reshoot import proof
+    p = sub.add_parser('proof', help='require acknowledgement when result checks are removed',
+                       description='Optional CI policy for two complete browser runs. Changed checks count as removed plus added. Older metadata needs a fresh baseline. Acknowledgement binds the baseline and exact check sets, survives a rerun with the same checks, and never accepts media.')
+    actions = p.add_subparsers(dest='operation', required=True)
+    for operation in ('check', 'acknowledge'):
+        command = actions.add_parser(operation, help='verify proof policy' if operation == 'check' else 'explicitly acknowledge the listed removed checks')
+        command.add_argument('previous', help='baseline run, usually the base branch accepted record')
+        command.add_argument('current', help='complete current run')
+        command.add_argument('--ack', required=True, metavar='FILE', help='reviewed acknowledgement JSON to read or write')
+        command.add_argument('--json', action='store_true', help='print policy result as JSON when checking')
+        command.set_defaults(run=proof.main)
     p = sub.add_parser('review', help='create a local review page or import owner decisions',
                        description='Write RUN/review.html: the exports, each beat\'s result and evidence, and the scan '
                        'items, with a comparison when --previous is given. Runs write this page themselves; use this to '

@@ -121,6 +121,7 @@ def evidence(run):
                     reason = 'The checked frame is missing or not bound to this recording.'
             result[key] = {'id': beat['id'], 'purpose': beat.get('purpose') or beat['id'],
                            'status': beat.get('status', 'unverified'), 'frame': frame, 'reason': reason,
+                           **{key: value for key, value in beat.items() if key in ('actions_sha256', 'presentation_sha256', 'purpose_sha256')},
                            'definition': beat.get('definition_sha256'), 'start': beat.get('start'), 'end': beat.get('end'),
                            'source': str(source.resolve()), 'checks': beat.get('checks'),
                            'results': [{k: value for k, value in row.items() if k != 'at'} for row in checks]}
@@ -147,7 +148,7 @@ def model(project, current_id, current_binding, previous_id, previous_binding):
     identities['current']['videos'] = playback.exports(current, after)
     if identities['previous']['binding'] != previous_binding or identities['current']['binding'] != current_binding:
         raise ValueError('The scan changed while loading. Reload before comparing.')
-    from reshoot import review
+    from reshoot import review, differences
     rows = []
     for key in dict.fromkeys([*before, *after]):
         old, new = before.get(key), after.get(key)
@@ -170,8 +171,10 @@ def model(project, current_id, current_binding, previous_id, previous_binding):
                      'frame_changed': old['frame']['sha256'] != new['frame']['sha256'] if frames else None,
                      'definition_changed': old['definition'] != new['definition'] if old and new and old['definition'] and new['definition'] else None,
                      'results_changed': old['results'] != new['results'] if old and new else None,
+                     **differences.classified(old, new),
+                     'visual': differences.visual(previous[0] / old['frame']['path'], current[0] / new['frame']['path']) if frames else None,
                      'checks_changed': review.check_changes(old, new)})
-    return {**identities, 'beats': rows, 'note': 'The paired videos show the rendered exports. The result frames below retain privacy masks and show the captured page before later captions, zoom, framing, cards or cuts. Inspect scan evidence in both review pages.'}
+    return {**identities, 'input_categories': differences.inputs(previous[1], current[1]), 'beats': rows, 'note': 'The paired videos show the rendered exports. The result frames below retain privacy masks and show the captured page before later captions, zoom, framing, cards or cuts. Inspect scan evidence in both review pages.'}
 
 
 def frame(project, run_id, binding, sha256):

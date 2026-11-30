@@ -17,7 +17,7 @@
     const label = document.createElement('span'); label.textContent = `${i + 1}. ${panel.dataset.name || panel.dataset.beat}`;
     button.append(label);
     button.setAttribute('aria-label', `Step ${i + 1}: ${panel.dataset.name || panel.dataset.beat}. ${panel.querySelector('.checks').textContent.trim()}`);
-    button.title = panel.querySelector('.purpose')?.textContent || label.textContent;
+    button.title = panel.querySelector('input[name=purpose]')?.value || label.textContent;
     const choose = () => {
       reveal = true;
       document.dispatchEvent(new CustomEvent('reshoot:select-step', {detail:{id:panel.dataset.beat, seek:true}}));

@@ -473,3 +473,13 @@ def test_correct_a_first_check_then_refine_resume_and_review_the_same_final(tmp_
             browser.close()
     finally:
         httpd.shutdown(); httpd.server_close()
+
+
+def test_intended_result_edit_retains_actions_and_exact_checks(tmp_path):
+    board = tmp_path / 'storyboard.toml'
+    board.write_text(BOARD + '\n[[beat.expect]]\ntype = "text"\ntarget = {css = "#list li"}\ncontains = "bike"\n')
+    before = tomllib.loads(board.read_text())['beat'][1]
+    studio.edit(board, {'beat': 'search', 'purpose': 'The matching note remains after reload'})
+    after = tomllib.loads(board.read_text())['beat'][1]
+    assert after['purpose'] == 'The matching note remains after reload'
+    assert after['expect'] == before['expect'] and after['action'] == before['action']

@@ -391,6 +391,22 @@ addresses, phone numbers, keys, paths with a user name, street addresses,
 `watch_for` words and, with Vision, faces and people, grouped into findings
 such as `F1`.
 
+`reshoot compare` matches steps by ID and names changed recording input categories.
+Actions, intended results, presentation and observed results have separate change
+fields for new runs; older runs retain a general definition change. The advisory
+thumbnail image difference never decides whether checks passed.
+
+For an optional CI policy, run `reshoot proof check OLD NEW --ack demo/proof-ack.json`.
+It exits 2 if checks were removed without an exact acknowledgement. A changed
+check counts as removed plus added. Initial-state checks are included. Older
+recordings need a fresh baseline with complete proof metadata. After reviewing
+an intended removal, run `reshoot proof acknowledge OLD NEW --ack demo/proof-ack.json`
+and commit that file with the story change. It binds the baseline and check sets;
+another rerender with the same proof retains it, another removal invalidates it.
+No media is accepted by this command. For a failing CI step outside the optional
+comment job, adapt [proof-policy.sh](../examples/github/proof-policy.sh). It requires
+the unreleased version containing these commands; v0.3.14 does not include them.
+
 `reshoot compare` matches steps by ID. `reshoot accept` covers the exports,
 steps and scan, and writes `accepted/`; accept again if a file changes or the
 scan reruns. See [commands](commands.md#review-and-accept).

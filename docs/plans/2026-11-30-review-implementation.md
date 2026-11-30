@@ -22,10 +22,15 @@ Do not push, publish, accept demonstration media or recruit outside users.
       authenticated fixture, expired login, reset failure and origin-scoped
       headers. 106 focused fast checks pass. Private saved state is excluded
       from source history and exports; the repeatability result stays local.
-- [ ] Proof: editable intended outcomes beside exact checks and retained checks.
-- [ ] Comparison: input categories, task/check/result/visual classification,
+- [x] Proof: editable intended outcomes beside exact checks and retained checks.
+- [x] Comparison: input categories, task/check/result/visual classification,
       frame wipe and advisory perceptual feedback.
-- [ ] CI: optional acknowledgement policy for changed or removed checks.
+- [x] CI: optional acknowledgement policy for changed or removed checks.
+      Real two-capture comparison plays both exports and wipes original frames
+      on desktop/mobile without page errors. Synthetic image corpus separates
+      cursor-sized changes, redesigns and different dimensions. Proof tests
+      verify initial checks, rerender stability, further removals and legacy
+      migration. 58 focused fast checks plus documentation checks pass.
 - [ ] Authoring: synthetic file upload, multi-select and hover with recoverable
       unsupported actions; evaluate popup ownership explicitly.
 - [ ] Studio: one prominent next action and contextual secondary tools.

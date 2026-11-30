@@ -15,7 +15,7 @@ import hashlib, html, json, math, os, re, sys, tomllib
 from pathlib import Path
 from reshoot.workspace import quote, tables, block, first_header, put, drop, read_lines, save, save_many
 from reshoot.sequence import outputs, check_cut
-from reshoot.expectations import without_check, update_check, explain
+from reshoot.expectations import without_check, update_check, explain, phrase
 from reshoot.story import step_name
 from reshoot.journey import recorded_as, update_kind
 from reshoot.workflow import project, current, failed, editable_paths, describe as workflow
@@ -41,7 +41,7 @@ def edit(board, change):
             if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
                 raise ValueError('Hold must be a nonnegative number of seconds.')
             put(lines, block(lines, '[[beat]]', this), 'hold', value, after='id')
-        for key in ('caption', 'sub'):
+        for key in ('caption', 'sub', 'purpose'):
             if key in change:
                 value = change[key]
                 if value is not None and not isinstance(value, str):
@@ -408,7 +408,7 @@ def view(folder, take, config, run=None):
         row = {'id': beat['id'], 'purpose': beat.get('purpose'), 'caption': beat.get('caption') or '',
                'sub': beat.get('sub') or '', 'hold': beat.get('hold', 1),
                'narration': spoken, 'narration_pending': narration_pending,
-               'issue': beat.get('recording_issue'), 'expects': len(beat.get('expect', [])), **recorded.get(beat['id'], {})}
+               'issue': beat.get('recording_issue'), 'declared_checks': beat.get('expect', []), 'expects': len(beat.get('expect', [])), **recorded.get(beat['id'], {})}
         if beat['id'] in drawn:
             row['pending'] = drawn[beat['id']] != (beat.get('caption') or None, beat.get('sub') or None)
         if row.get('definition'):
@@ -1018,7 +1018,9 @@ def page(data, accept, seen=0):
   <button class="play" type="button" title="Play this step"{'' if beat.get('start') is not None else ' disabled'}>{frame}<span>&#9654;</span></button>
   <div class="body">
     <div class="head"><strong>{n + 1}. {e(step_name(beat['id']))}</strong><span class="when">{when}</span></div>
-    {f'<p class="purpose">{e(beat["purpose"])}</p>' if beat.get('purpose') else ''}
+    <label>Intended result <input name="purpose" maxlength="1000" value="{e(beat.get('purpose') or '')}" placeholder="What should this step prove?"></label>
+    <p class="hint">Describe the visible outcome. To prove persistence, reload or revisit before checking it.</p>
+    <ul class="declared-checks">{''.join('<li>' + e(phrase(check)) + '</li>' for check in beat.get('declared_checks', []))}</ul>
     <p class="checks">{f'{passed} of {len(checks)} result checks passed' if checks else
                        f'{beat["expects"]} result check{"" if beat["expects"] == 1 else "s"}, not run yet' if beat.get('expects') else 'No result checks'}</p>
     <details class="demonstrate-controls"><summary>Change actions by showing them</summary>
@@ -1515,6 +1517,7 @@ fieldset.actions, fieldset.side-fields { border:0; padding:0; min-width:0 } fiel
 .compare-panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; margin-top:16px }
 .compare-panel label { margin:12px 0; display:block } .compare-panel select { max-width:100%; width:100% }
 .compare-run-links { display:grid; grid-template-columns:1fr 1fr; gap:14px; overflow-wrap:anywhere }
+.frame-wipe { position:relative } .frame-wipe img { width:100%; display:block } .frame-wipe img + img { position:absolute; inset:0 }
 .compare-pair { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px }
 .compare-pair figure { margin:0; min-width:0 } .compare-pair img { width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:6px }
 .compare-playback video { max-height:340px; object-fit:contain } .compare-playback video[hidden] { display:none }

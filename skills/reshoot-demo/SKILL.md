@@ -30,7 +30,7 @@ Record only a headless browser page, a VHS terminal, or one macOS window by ID. 
 
 ## Write a browser project
 
-1. `reshoot init DIR --url DEMO_URL` writes the project; without `--url` it writes the notes example. An external URL has no managed server unless you add `[app]`. The files are in the project, not in this skill folder.
+1. `reshoot init DIR --url DEMO_URL` writes the project; without `--url` it writes the notes example. An external URL has no managed server unless you add `[app]`.
 2. Fill in `BRIEF.md`.
 3. Replace the placeholder storyboard with real actions and result checks, keeping an `end` beat if the edit uses it. Read the DOM, or run `reshoot rec URL DRAFT.toml` when there is no source. A recorder draft marks suggested checks `# suggested`: keep the ones that show the result, delete the rest, then add captions, purposes and clear beat IDs.
 4. Read `reshoot web --help` for storyboard settings and `reshoot run --help` for the configuration.
@@ -40,11 +40,7 @@ If the owner wants to show the task themselves, offer `reshoot create URL --dire
 `reshoot recipe list` describes the recipes. Use
 `reshoot recipe apply feature --project demo` after writing the task, or offer
 `create --recipe feature` for a new creation. Inspect `--dry-run` first when the
-project has custom delivery settings. Recipes keep actions, checks, cut ranges
-and cards, change pacing and exports, and need a fresh preview. Never treat a
-recipe as a verified result or acceptance. See [recipes](https://github.com/mumit/reshoot/blob/main/guide/studio.md#choose-a-starting-recipe).
-
-For combined web and VHS edits, give both takes the same dimensions.
+project has custom delivery settings. Recipes keep the task and checks; make a fresh preview. See [recipes](https://github.com/mumit/reshoot/blob/main/guide/studio.md#choose-a-starting-recipe).
 
 Offer `reshoot step record BEAT --project demo` for an owner to demonstrate a
 replacement; `--mode before|after` adds a step. It waits for a person: do not
@@ -88,3 +84,5 @@ Changes the owner makes in the studio are saved to the storyboard, `edit.toml` a
 ## Stay in bounds
 
 Commit, push or publish only within the owner's existing authorization; creating local files is not publishing. Keep changes in the demo folder. Do not edit the app's README, `.gitignore` or other files unless asked: offer the Markdown that would add the GIF instead.
+
+For optional CI proof policy, run `reshoot proof check OLD NEW --ack demo/proof-ack.json`. Show removed checks to the owner. Run `proof acknowledge` only when the owner explicitly intends those removals; it does not accept media.

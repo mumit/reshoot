@@ -204,6 +204,11 @@ def test_studio_compares_two_captures_with_mobile_layout_and_pinned_current_run(
             page.locator('.section-nav [data-jump=compare-panel]').click()
             expect(page.locator('#comparison-status')).to_have_text('Compared 2 result-check steps.')
             expect(page.locator('.compare-pair img')).to_have_count(4)
+            page.get_by_text('Wipe between checked frames', exact=True).first.click()
+            wipe = page.get_by_label('Current frame revealed (%)').first
+            wipe.fill('75')
+            assert page.locator('.frame-wipe img').nth(1).evaluate('image => image.style.clipPath') == 'inset(0px 25% 0px 0px)'
+            assert model(tmp_path, old, current)['beats'][0]['actions_changed'] is False
             players = page.locator('.compare-playback video')
             expect(players).to_have_count(2)
             expect(page.get_by_role('button', name='Play both', exact=True)).to_be_enabled()
@@ -250,3 +255,63 @@ def test_studio_compares_two_captures_with_mobile_layout_and_pinned_current_run(
         httpd.shutdown(); httpd.server_close()
     assert all(digest(path) == sha for path, sha in source_hashes.items())
     assert (old[0] / 'run.json').read_bytes() == old_report and (current[0] / 'run.json').read_bytes() == new_report
+
+
+def test_advisory_visual_corpus_preserves_originals_and_separates_dimensions(tmp_path):
+    from PIL import ImageDraw
+    from reshoot import differences
+    old = tmp_path / 'original.png'
+    Image.new('RGB', (320, 200), 'white').save(old)
+    original = old.read_bytes()
+    assert differences.visual(old, old)['changed_fraction'] == 0
+    small, broad, resize = (tmp_path / name for name in ('cursor.png', 'redesign.png', 'resize.png'))
+    with Image.open(old) as image:
+        ImageDraw.Draw(image).rectangle((10, 10, 14, 18), fill='black'); image.save(small)
+    Image.new('RGB', (320, 200), 'blue').save(broad)
+    Image.new('RGB', (640, 200), 'white').save(resize)
+    assert 0 < differences.visual(old, small)['changed_fraction'] < .01
+    assert differences.visual(old, broad)['changed_fraction'] == 1
+    assert not differences.visual(old, resize)['comparable']
+    assert old.read_bytes() == original
+    caption = {'action': [{'type': 'click', 'target': {'css': '#save'}}], 'caption': 'Save', 'purpose': 'Saved note'}
+    before = differences.signatures(caption)
+    after = differences.signatures({**caption, 'caption': 'Save the note'})
+    assert differences.classified(before, after) == {'actions_changed': False, 'presentation_changed': True, 'purpose_changed': False}
+    assert differences.classified({}, after)['actions_changed'] is None
+
+
+def test_proof_policy_binds_baseline_and_check_sets_including_initial_state(tmp_path, capsys):
+    from reshoot import proof
+    old, new = recording(tmp_path, 1), recording(tmp_path, 2)
+    expected = {'type': 'count', 'target': {'css': '#list li'}, 'count': 1}
+    def change(run, initial, checks):
+        path = run[0] / 'takes/demo.take.json'
+        data = json.loads(path.read_text())
+        data['initial_checks'] = initial
+        data['beats'][0]['checks'] = checks
+        path.write_text(json.dumps(data)); rebind(run)
+    change(old, [expected], [expected]); change(new, [expected], [expected])
+    ack = tmp_path / 'proof-ack.json'
+    args = SimpleNamespace(previous=old[0], current=new[0], ack=str(ack), operation='check', json=True)
+    assert proof.main(args) == 0 and not ack.exists()
+    change(new, [], [expected])
+    assert proof.main(args) == 2
+    result = proof.inspect(old[0], new[0])
+    assert result['removed'] == {'notes/@initial': ['1 matching `#list li`']}
+    args.operation = 'acknowledge'; assert proof.main(args) == 0
+    args.operation = 'check'; assert proof.main(args) == 0
+    # A new run ID with the same declared proof retains the acknowledgement.
+    newer = recording(tmp_path, 3); change(newer, [], [expected]); args.current = newer[0]
+    assert proof.main(args) == 0
+    change(newer, [], [])
+    assert proof.main(args) == 2
+    args.previous = new[0]
+    assert proof.main(args) == 2
+    assert all(run[1]['review_status'] == 'pending' for run in (old, new, newer))
+
+
+def test_explicit_proof_policy_does_not_guess_legacy_metadata(tmp_path):
+    from reshoot import proof
+    old, new = recording(tmp_path, 1), recording(tmp_path, 2)
+    with pytest.raises(ValueError, match='predates'):
+        proof.inspect(old[0], new[0])

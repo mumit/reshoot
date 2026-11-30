@@ -8,6 +8,14 @@ change project files or commands.
 
 ### Added
 
+- The selected step shows editable **Intended result** beside its exact checks.
+  Comparisons separate actions, proof, presentation and observed results, name
+  changed input categories, and offer a checked-frame wipe with advisory image
+  differences. Originals and acceptance remain bound to the recorded artifacts.
+- Optional `reshoot proof check` CI policy requires an explicit acknowledgement
+  for removed checks, including initial-state checks. `proof acknowledge` writes
+  a file bound to the baseline and exact proof, without accepting any media.
+
 - `reshoot preflight PROJECT` checks the declared synthetic environment across
   two complete previews, with explicit initial-state checks. **Demo starting
   state** in the studio shows the outcome and starts this check. Persistent

@@ -57,6 +57,9 @@ and cards.
 Choose a step in the filmstrip under the video, or use the arrow keys.
 **This step** shows its last frame, result checks and fields:
 
+- **Intended result:** describe what the step should prove. Its exact checks
+  appear beside it. To prove persistence, reload or revisit before checking.
+  Changing the intended result keeps the checks and requires a fresh preview.
 - **Caption** and second line: saved when you leave the field.
 - **Hold result (seconds):** how long the result stays on screen.
 - **Narration:** write **Spoken words** and choose **Save narration**.
@@ -216,6 +219,11 @@ accepted run is offered first. Under **Watch the exports**, choose an export on
 each side, then **Play both** or **Pause both**. **Listen to** picks a side's
 audio. **Step in the cut** seeks both sides to a step, and **Play step** plays
 it. Below, checked result frames show added, removed and changed steps.
+Action, check, intended-result, presentation and observed-result changes are
+listed separately where the recording includes that metadata. Open **Wipe between
+checked frames** and move **Current frame revealed (%)** to inspect the original
+images. The thumbnail difference is advisory, includes cursors and animation,
+and never changes checks or acceptance. Different-sized views stay side by side.
 
 ## Repair a step that broke
 

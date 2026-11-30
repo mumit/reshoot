@@ -38,6 +38,7 @@
         headers.append(box);
       }
       results.append(headers, node('p', data.note, 'hint'));
+      results.append(node('p', 'Recording inputs changed: ' + (data.input_categories.join(', ') || 'none'), 'hint'));
       const playback = node('div'); results.append(playback);
       stopPlayback = window.reshootPlayback(playback, data);
       for (const row of data.beats) {
@@ -50,7 +51,10 @@
         if (row.change === 'removed') flags.push('Removed step');
         if (row.frame_changed === true) flags.push('Looks different');
         if (row.frame_changed === false) flags.push('Looks the same');
-        if (row.definition_changed) flags.push('Actions or checks changed');
+        if (row.actions_changed) flags.push('Actions changed');
+        if (row.presentation_changed) flags.push('Presentation changed');
+        if (row.purpose_changed) flags.push('Intended result changed');
+        if (row.definition_changed && row.actions_changed == null) flags.push('Written step changed (older recording)');
         if (row.results_changed) flags.push('Results changed');
         article.append(node('p', flags.join(' · ') || 'Checked frame unavailable on one side.', 'hint'));
         const lost = row.checks_changed?.removed || [], gained = row.checks_changed?.added || [];
@@ -82,7 +86,23 @@
           }
           pair.append(figure);
         }
-        article.append(pair); results.append(article);
+        article.append(pair);
+        if (row.visual?.comparable) {
+          const detail = node('details'), summary = node('summary', 'Wipe between checked frames');
+          const stage = node('div', null, 'frame-wipe');
+          for (const side of ['previous', 'current']) {
+            const image = node('img'); image.src = row[side].frame.src;
+            image.alt = `${side === 'previous' ? 'Previous' : 'Current'} checked result: ${row[side].purpose}`;
+            stage.append(image);
+          }
+          const label = node('label', 'Current frame revealed (%) '), range = node('input');
+          range.type = 'range'; range.min = '0'; range.max = '100'; range.value = '50';
+          const reveal = () => stage.lastChild.style.clipPath = `inset(0 ${100 - +range.value}% 0 0)`;
+          range.addEventListener('input', reveal); reveal(); label.append(range);
+          detail.append(summary, stage, label, node('p', `Advisory image difference: ${(row.visual.changed_fraction * 100).toFixed(1)}% of thumbnail pixels. ${row.visual.scope}`, 'hint'));
+          article.append(detail);
+        } else if (row.visual) article.append(node('p', row.visual.reason, 'hint'));
+        results.append(article);
       }
       status.textContent = data.beats.length ? `Compared ${data.beats.length} result-check steps.` : 'No checked browser result frames are available in these recordings.';
     } catch (error) {

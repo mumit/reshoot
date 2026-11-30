@@ -96,6 +96,8 @@ for the developer and agent contract.
 | Command | What it does |
 |---|---|
 | `reshoot compare OLD_RUN NEW_RUN --out comparison.json` | Compares steps by ID and lists result checks added or removed; `--markdown FILE` writes a pull request summary |
+| `reshoot proof check OLD_RUN NEW_RUN --ack demo/proof-ack.json` | Optional CI gate for removed checks, including initial-state checks. Missing or outdated acknowledgement exits 2; older runs need a new baseline |
+| `reshoot proof acknowledge OLD_RUN NEW_RUN --ack demo/proof-ack.json` | Lists and acknowledges intended check removals. Review and commit the file with the story change; it does not accept media |
 | `reshoot review RUN` | Writes the review page; `--previous OLD_RUN` compares |
 | `reshoot review RUN --serve` | Serves it locally to accept or reject |
 | `reshoot review RUN --import-decisions FILE` | Imports per-step decisions from the review page |

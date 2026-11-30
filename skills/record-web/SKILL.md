@@ -69,7 +69,6 @@ Older takes use a Python storyboard; `../../examples/notes/storyboard.py` from t
 - **Blank views when first shown.** Each take starts with a fresh profile, so nothing is cached. Load slow views first (`WARM` in Python).
 - **Something private on every page,** such as an account name: blur it for the whole take.
 - **Logged out.** Log in with a demo account before recording. Never point reshoot at someone's own browser profile.
-- **Random content** differs each take, so check every take.
 - **Zoom hides a small result** that doesn't count as a change, such as a short line of text. Zoom out in the beat that shows it.
 - **Zooming in and out too often** usually means a long hold: shorten it, or raise `quiet`.
 - **A recorded storyboard is a draft.** Read its selectors: one that matches by position breaks first.
@@ -77,3 +76,5 @@ Older takes use a Python storyboard; `../../examples/notes/storyboard.py` from t
 - **Page errors** are printed at the end and fail the take. They often mean a beat ran before the page was ready.
 
 For upload, multi-select and hover authoring, follow [demo files](https://github.com/mumit/reshoot/blob/main/guide/projects.md#record-a-demo-upload-or-multiple-choice). Use only synthetic project files.
+
+For fixed browser revisions, follow [pinned browser setup](https://github.com/mumit/reshoot/blob/main/guide/install.md#use-the-pinned-recording-browser).

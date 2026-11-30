@@ -37,8 +37,12 @@ Do not push, publish, accept demonstration media or recruit outside users.
       Popup ownership remains explicitly unsupported: another tab needs separate
       cursor, timing, evidence and check ownership. Drafts block instead of
       silently discarding it. This evaluation does not add general popup capture.
-- [ ] Studio: one prominent next action and contextual secondary tools.
-- [ ] Environment: pinned browser/CI path and source-install diagnostics.
+- [x] Studio: one prominent next action and contextual secondary tools.
+- [x] Environment: pinned browser/CI path and source-install diagnostics.
+      44 workflow/studio checks and the real desktop/mobile comparison pass.
+      The pinned Chromium 145.0.7632.6 records and verifies native input; doctor
+      source diagnostics and selection precedence are covered by focused tests.
+      The CI input is implemented locally; hosted CI has not been run.
 - [ ] Playwright: bounded explicit-step adapter using the same run/evidence model.
 - [ ] Inventory: configured demos, source freshness, runs and documentation links.
 - [ ] Documentation: local chaptered video with searchable transcript and screens.

@@ -9,6 +9,9 @@ inputs:
   config:
     description: The shoot to run (a reshoot.toml)
     default: reshoot.toml
+  browser:
+    description: 'Browser selection: system, or playwright for the Chromium bundled with pinned Playwright'
+    default: system
   vhs:
     description: 'Install VHS for terminal takes: true, false, or auto (when the shoot has a tape)'
     default: auto
@@ -79,6 +82,23 @@ runs:
     - name: Install reshoot
       shell: bash
       run: uv tool install "${GITHUB_ACTION_PATH}[browser]"
+
+    - name: Install the pinned browser when requested
+      shell: bash
+      env:
+        BROWSER: ${{ inputs.browser }}
+      run: |
+        case "$BROWSER" in
+          system) exit 0 ;;
+          playwright) ;;
+          *) echo 'browser must be system or playwright' >&2; exit 2 ;;
+        esac
+        if [ "$RUNNER_OS" = "Linux" ]; then
+          uv tool run --from "${GITHUB_ACTION_PATH}[browser]" playwright install --with-deps chromium
+        else
+          uv tool run --from "${GITHUB_ACTION_PATH}[browser]" playwright install chromium
+        fi
+        echo 'RESHOOT_BROWSER=playwright' >> "$GITHUB_ENV"
 
     - name: Run the shoot
       id: run

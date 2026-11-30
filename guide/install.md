@@ -131,3 +131,29 @@ that, `HF_HUB_OFFLINE=1` works offline. A step needs saved spoken words to
 `--speed` runs from 0.5 to 2. The
 [voice catalog](https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md)
 lists other voices.
+
+## Use the pinned recording browser
+
+System Chrome remains the local default. To use the Chromium revision paired
+with reshoot's pinned Playwright package in a source checkout:
+
+```bash
+uv sync --locked --inexact --extra browser
+uv run python -m playwright install chromium
+RESHOOT_BROWSER=playwright uv run reshoot doctor --config demo/reshoot.toml --probe
+RESHOOT_BROWSER=playwright uv run reshoot preview demo/reshoot.toml
+```
+
+On Linux CI, use `python -m playwright install --with-deps chromium` to install
+its OS libraries too. The Action's optional `browser: playwright` performs this
+installation. It requires the unreleased Action version containing the input.
+Pin the Action to an exact released commit when that version is available.
+`RESHOOT_CHROME` overrides either selection; unset it to use the pinned browser.
+Restart the studio after changing browser selection.
+
+A locked checkout fixes Python dependencies and the Chromium revision. OS fonts,
+ffmpeg, OCR and application timing still affect output. Runs retain browser and
+tool versions; use the same OS image and fonts when comparing visual changes.
+`doctor --json` separates the imported checkout from installed distribution
+metadata and reports a version mismatch. Refresh stale editable metadata with
+`uv sync --inexact --extra browser` in that checkout.

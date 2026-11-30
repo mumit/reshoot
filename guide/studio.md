@@ -33,7 +33,10 @@ If a tool is missing, **Recording tools** lists what to install. Choose
 
 ## Find your way
 
-The line above the preview highlights the next thing to do. The links under the header jump to Preview, Story, Cut, Look, Review and
+The main header button follows the next thing to do: update a preview, make a
+final, review it or get files. **Recording options** holds the other recording
+actions and explains whether an update will record or re-cut. The line above
+the preview explains the next step. The links under the header jump to Preview, Story, Cut, Look, Review and
 Download; **More tools** holds Compare, Audio, Screenshots, Tour and Recipes.
 
 Beside the preview, **This step** edits the selected step. **Whole video**

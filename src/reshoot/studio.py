@@ -1434,9 +1434,12 @@ def page(data, accept, seen=0):
 <header><h1>reshoot studio</h1><span class="story">{e(data['story'])}</span>
 <fieldset class="actions" aria-label="Recording and history"{(' disabled' if session else '')}><button type="button" data-history="undo"{'' if data.get('undo') else ' disabled'}>Undo</button>
 <button type="button" data-history="redo"{'' if data.get('redo') else ' disabled'}>Redo</button>
-<button type="button" class="{'primary' if state['action']['kind'] == 'update' else ''}" data-job="update"{'' if state['actions']['update']['enabled'] else ' disabled'} title="{e(state['actions']['update']['reason'])}">Update preview</button>
-<button type="button" class="{'primary' if state['action']['kind'] == 'run' else ''}" data-job="run"{'' if state['actions']['run']['enabled'] else ' disabled'} title="{e(state['actions']['run']['reason'] or 'Record the full-size video for review')}" data-hint="Record the full-size video for review">Make final</button>
-<button type="button" data-job="preview" title="Record the whole task again, such as after you change your app outside this project" data-hint="Record the whole task again, such as after you change your app outside this project">Record app again</button>
+<button type="button" id="next-action" class="primary"{'' if state['action']['enabled'] else ' disabled'}>{e(state['action']['label'])}</button>
+<details class="recording-options"><summary>Recording options</summary>
+<button type="button" data-job="update"{'' if state['actions']['update']['enabled'] else ' disabled'} title="{e(state['actions']['update']['reason'])}">Update preview</button>
+<button type="button" data-job="run"{'' if state['actions']['run']['enabled'] else ' disabled'} title="{e(state['actions']['run']['reason'])}">Make final</button>
+<button type="button" data-job="preview" title="Record the whole task again">Record app again</button>
+<p class="hint">{e(state['update_detail'])}</p></details>
 </fieldset><nav class="section-nav" aria-label="Studio sections">{navigation}</nav></header>
 {recovery}
 {tools_box}
@@ -1612,6 +1615,7 @@ body[data-focused] .beat[hidden] { display:none }
 #toast { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); background:var(--ink); color:var(--bg); padding:8px 14px; border-radius:8px; opacity:0; transition:opacity .2s; pointer-events:none; max-width:calc(100% - 32px) }
 #toast.on { opacity:1 }
 .accept fieldset { border:1px solid var(--line); border-radius:8px; margin:10px 0 } .accept fieldset label { color:var(--ink) }
+.recording-options { position:relative } .recording-options[open] { flex-basis:100%; padding:8px; border:1px solid var(--line) }
 .primary { background:var(--accent); color:var(--panel); border-color:var(--accent); font-weight:600 }
 summary { cursor:pointer; font-weight:600 } .styling, .audio-controls, .screenshots-controls, .tour-controls { background:var(--panel); padding:14px; border:1px solid var(--line); border-radius:12px }
 .styling > div { margin-top:14px } .error { color:var(--bad); font-weight:600 }
@@ -1723,14 +1727,26 @@ SCRIPT = '''(() => {
     if (accept) accept.disabled = !!document.getElementById('to-accept')?.dataset.state || pending || !document.getElementById('watched')?.checked ||
       [...document.querySelectorAll('#to-accept fieldset')].some(field => !field.querySelector('input:checked'));
     const next = !drafts && !external ? journeyState.action : null;
+    const primary = document.getElementById('next-action');
+    primary.textContent = (next || journeyState.action).label; primary.disabled = !next?.enabled;
+    primary.title = next?.reason || journeyState.update_detail || '';
     document.querySelectorAll('[data-job]').forEach(button => {
-      button.classList.toggle('primary', !!next?.enabled && button.dataset.job === next.kind);
+      button.classList.remove('primary');
       const action = journeyState.actions[button.dataset.job];
       if (action && document.body.dataset.jobRunning !== '1') {
         button.disabled = !action.enabled || external;
         button.title = action.reason || button.dataset.hint || '';
       }
     });
+  };
+  document.getElementById('next-action').onclick = () => {
+    const kind = journeyState.action.kind;
+    if (kind === 'cancel') { document.getElementById('cancel').click(); return; }
+    const panels = {review:'review-panel', download:'download-panel', setup:'setup-panel', session:'session-recovery', repair:'preview-panel'};
+    const button = document.querySelector(`[data-job="${kind}"]`);
+    if (button && !button.disabled) { button.click(); return; }
+    const panel = document.getElementById(panels[kind]);
+    if (panel) { for (let node = panel; node; node = node.parentElement) if (node.tagName === 'DETAILS') node.open = true; panel.scrollIntoView({block:'start'}); }
   };
   const applyJourney = state => { journeyState = state; renderJourney(); document.dispatchEvent(new CustomEvent('reshoot:project-state')); };
   new MutationObserver(renderJourney).observe(document.body, {subtree:true, attributes:true, attributeFilter:['data-unsaved']});

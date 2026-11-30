@@ -215,3 +215,28 @@ def test_an_upgrade_makes_the_saved_tool_check_out_of_date(tmp_path, monkeypatch
     before = setup.fingerprint(config, report)
     monkeypatch.setattr(setup, 'installed', lambda package: {'reshoot': '0.3.15', 'playwright': '1.50.0'}[package])
     assert setup.fingerprint(config, report) != before
+
+
+def test_pinned_browser_is_explicit_and_missing_revision_is_actionable(tmp_path, monkeypatch):
+    from reshoot import web
+    binary = tmp_path / 'chromium'
+    monkeypatch.setenv('RESHOOT_BROWSER', 'playwright')
+    monkeypatch.delenv('RESHOOT_CHROME', raising=False)
+    monkeypatch.setattr(web, 'managed_chrome', lambda: str(binary))
+    with pytest.raises(SystemExit, match='playwright install chromium'):
+        web.find_chrome()
+    binary.write_text('synthetic executable placeholder')
+    assert web.find_chrome() == str(binary)
+    monkeypatch.setenv('RESHOOT_CHROME', '/explicit/demo/chrome')
+    assert web.find_chrome() == '/explicit/demo/chrome'
+    monkeypatch.delenv('RESHOOT_CHROME')
+    monkeypatch.setenv('RESHOOT_BROWSER', 'unknown')
+    with pytest.raises(SystemExit, match='system or playwright'):
+        web.find_chrome()
+
+
+def test_installation_reports_source_separately_from_distribution():
+    result = setup.installation()
+    assert result['checkout_version'] == '0.3.14'
+    assert result['distribution_version']
+    assert isinstance(result['version_mismatch'], bool)

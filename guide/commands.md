@@ -149,3 +149,5 @@ TOML `rec` and step demonstrations support multiple-choice labels, explicit
 **Hover here**, and a single upload matching the identical project-local synthetic
 file. See [record demo uploads](projects.md#record-a-demo-upload-or-multiple-choice).
 Unsupported interactions retain a blocking draft. These actions require TOML.
+
+For a pinned Chromium revision, follow [pinned browser setup](install.md#use-the-pinned-recording-browser). `doctor --json` includes browser selection and separate source/distribution installation metadata.

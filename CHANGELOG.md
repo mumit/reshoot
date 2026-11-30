@@ -8,6 +8,14 @@ change project files or commands.
 
 ### Added
 
+- `RESHOOT_BROWSER=playwright` selects the Chromium revision paired with the
+  pinned browser dependency. The Action offers `browser: playwright`. Doctor
+  distinguishes imported checkout source from distribution metadata and warns
+  when their versions disagree. System Chrome remains the default.
+
+- The studio header promotes the next available workflow action. Other
+  recording actions sit under **Recording options**, with the update plan.
+
 - TOML demonstrations record multiple-choice labels, explicit **Hover here**,
   and one synthetic upload whose bytes match a file in project `demo-files/`.
   Missing or mismatched files leave a blocking draft. Upload assets are hashed

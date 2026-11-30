@@ -53,9 +53,12 @@ def inspect(config=None, probe=False, versions=True):
     if browser:
         try:
             tools['chrome'] = shutil.which(web.find_chrome())
-        except SystemExit:
+        except SystemExit as error:
             tools['chrome'] = None
-        row('chrome', 'Chrome or Chromium', tools['chrome'])
+            browser_error = str(error)
+        row('chrome', 'Chrome or Chromium', tools['chrome'], locals().get('browser_error', ''))
+        if os.environ.get('RESHOOT_BROWSER') == 'playwright' and not os.environ.get('RESHOOT_CHROME'):
+            checks[-1]['action'] = 'In the same environment install reshoot[browser], then run python -m playwright install chromium. Restart reshoot.'
     if declarative:
         importlib.invalidate_caches()
         tools['playwright'] = 'installed' if importlib.util.find_spec('playwright') else None
@@ -99,7 +102,12 @@ def inspect(config=None, probe=False, versions=True):
               'ocr_backend': backend, 'scan_probe': reader or ('failed: ' + engine_error if engine_error else 'not run'),
               'text_reader': reader, 'detectors': detectors,
               'window_capture': system == 'Darwin', 'fonts': [Path(f).name for f in FONTS if Path(f).exists()],
-              'reshoot': {'version': version('reshoot'), 'latest': None}, 'probed': probe}
+              'reshoot': {'version': version('reshoot'), 'latest': None}, 'probed': probe,
+              'installation': installation(), 'browser_selection': os.environ.get('RESHOOT_BROWSER', 'system')}
+    if report['installation']['version_mismatch']:
+        checks.append({'id': 'source-version', 'label': 'Source installation metadata', 'status': 'warning',
+                       'required': False, 'detail': 'Imported checkout version differs from installed distribution metadata.',
+                       'action': 'In this checkout run uv sync --inexact --extra browser, then restart reshoot.'})
     if versions:
         for name, path in tools.items():
             if not path or name == 'playwright':
@@ -137,6 +145,27 @@ def inspect(config=None, probe=False, versions=True):
                 report['text_reader'] = scan.vision_level()
     report['ok'] = all(item['status'] not in ('missing', 'failed') for item in checks if item['required'])
     return report
+
+
+def installation():
+    """Report imported source separately from installed package metadata."""
+    from importlib.metadata import distribution
+    from reshoot.safety import describe
+    package = distribution('reshoot')
+    root = Path(__file__).resolve().parents[2]
+    source = root / 'pyproject.toml'
+    source_version = None
+    if source.is_file() and (root / 'src/reshoot').resolve() == Path(__file__).resolve().parent:
+        import tomllib
+        source_version = tomllib.loads(source.read_text()).get('project', {}).get('version')
+    try:
+        direct = json.loads(package.read_text('direct_url.json') or '{}')
+    except ValueError:
+        direct = {}
+    return {'imported_source': describe(str(Path(__file__).resolve().parent)),
+            'distribution_version': package.version, 'checkout_version': source_version,
+            'editable': direct.get('dir_info', {}).get('editable', False),
+            'version_mismatch': bool(source_version and source_version != package.version)}
 
 
 def video_probe():

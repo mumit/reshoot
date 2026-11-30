@@ -21,7 +21,7 @@ Every frame Chrome paints is kept with its time, and ffmpeg turns them into a st
 writes OUT.assets.json (every image and media URL the page loaded, to check before sharing), OUT.beats.json (when
 each beat starts in the video) and OUT.events.json (each action and caption, with where and when).
 """
-import asyncio, base64, json, os, platform, runpy, shutil, socket, subprocess, tempfile, time, urllib.request
+import asyncio, base64, functools, json, os, platform, runpy, shutil, socket, subprocess, sys, tempfile, time, urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -34,6 +34,14 @@ def find_chrome():
     """Chrome or Chromium: $RESHOOT_CHROME if set, or the usual places."""
     if os.environ.get("RESHOOT_CHROME"):
         return os.environ["RESHOOT_CHROME"]
+    selection = os.environ.get('RESHOOT_BROWSER', 'system')
+    if selection not in ('system', 'playwright'):
+        raise SystemExit('RESHOOT_BROWSER must be system or playwright.')
+    if selection == 'playwright':
+        path = managed_chrome()
+        if not Path(path).is_file():
+            raise SystemExit('The pinned browser is missing. In this Python environment run python -m playwright install chromium, then restart reshoot.')
+        return path
     for c in MAC_CHROMES if platform.system() == "Darwin" else []:
         if Path(c).exists():
             return c
@@ -41,6 +49,18 @@ def find_chrome():
         if shutil.which(c):
             return shutil.which(c)
     raise SystemExit("can't find Chrome or Chromium: install one, or set RESHOOT_CHROME to its path")
+
+
+@functools.lru_cache(maxsize=1)
+def managed_chrome():
+    # Resolve through Playwright's public API in a short child process: callers
+    # may already have an asyncio loop, where its sync context cannot be opened.
+    code = 'from playwright.sync_api import sync_playwright\nwith sync_playwright() as p: print(p.chromium.executable_path)'
+    try:
+        result = subprocess.run([sys.executable, '-c', code], capture_output=True, text=True, timeout=15, check=True)
+    except (OSError, subprocess.SubprocessError):
+        raise SystemExit('Pinned browser support needs the browser extra. Install reshoot[browser], then python -m playwright install chromium in the same environment.') from None
+    return result.stdout.strip()
 
 
 def chrome_flags():

@@ -1,0 +1,37 @@
+# Product review implementation
+
+The owner authorized implementing the November 30 review and making focused local
+commits. The review is committed as `28ab3ad`. Preserve existing project formats,
+checked results, reversible edits and exact-run review. Use synthetic fixtures.
+Do not push, publish, accept demonstration media or recruit outside users.
+
+## Work packages
+
+- [x] Capture: delayed controls and one bounded action-readiness budget.
+      Seven targeted browser checks pass, including delayed attachment, missing
+      and ambiguous controls, blocked actions and cumulative readiness timeout.
+- [ ] Readability: correction beside findings, destination inspection, reversible
+      recording-view preview and measured camera-zoom geometry.
+- [ ] Repeatability: demo auth, environment references, initial-state checks,
+      reset diagnostics and two consecutive checked runs.
+- [ ] Proof: editable intended outcomes beside exact checks and retained checks.
+- [ ] Comparison: input categories, task/check/result/visual classification,
+      frame wipe and advisory perceptual feedback.
+- [ ] CI: optional acknowledgement policy for changed or removed checks.
+- [ ] Authoring: synthetic file upload, multi-select and hover with recoverable
+      unsupported actions; evaluate popup ownership explicitly.
+- [ ] Studio: one prominent next action and contextual secondary tools.
+- [ ] Environment: pinned browser/CI path and source-install diagnostics.
+- [ ] Playwright: bounded explicit-step adapter using the same run/evidence model.
+- [ ] Inventory: configured demos, source freshness, runs and documentation links.
+- [ ] Documentation: local chaptered video with searchable transcript and screens.
+- [ ] Release clips: checked before-and-after beat export with source references.
+- [ ] Storage: read-only usage and explicit retention protecting referenced runs.
+- [ ] Mac packaging: thin application prototype retaining the engine and Studio.
+- [ ] Evidence: synthetic update benchmark, integrated regression checks, encoded
+      frame inspection, documentation links/examples and plugin validation.
+
+Update this checklist with the commits and evidence as each package is finished.
+Explicitly deferred expansions in the review remain deferred. Clean-machine Mac
+installation and independent-user evidence require environments or people beyond
+this checkout; do not label local validation as either of them.

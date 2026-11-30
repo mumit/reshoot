@@ -157,7 +157,9 @@ It is scanned with the video. A preview with `--from` makes none.
 | `checked` | `target`, `checked` (`true`) | A checkbox or radio button is in that state |
 | `url` | `contains` | The page's URL contains the text |
 
-Every action and check takes `timeout` in milliseconds (`10000`). A target has
+Every action and check takes `timeout` in milliseconds (`10000`). An action waits
+for a late control and shares that timeout across its readiness and input calls;
+deliberate cursor motion and typing pauses are separate. A target has
 one of `css`, `test_id` or `role`, with optional `name` (accessible name, with
 `role`), `text` (elements with these words) and `frame` (an iframe selector):
 

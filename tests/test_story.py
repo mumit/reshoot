@@ -118,6 +118,44 @@ timeout = 500''')
     assert json.loads((tmp_path / 'take.take.json').read_text())['beats'][0]['status'] == 'failed'
 
 
+@pytest.mark.browser
+def test_actions_wait_for_delayed_controls_without_relaxing_strict_targets(tmp_path):
+    import asyncio
+    import time
+    from playwright.async_api import async_playwright
+    from reshoot import browser, web
+
+    async def exercise():
+        async with async_playwright() as pw:
+            chrome = await pw.chromium.launch(executable_path=web.find_chrome(), headless=True)
+            page = await chrome.new_page()
+            await page.add_init_script((web.HERE / 'overlay.js').read_text())
+            await page.goto('about:blank')
+            await page.set_content('''<body><script>setTimeout(() => {
+              document.body.insertAdjacentHTML('beforeend', '<button id="late" onclick="this.textContent=event.isTrusted">Ready</button>');
+            }, 150)</script></body>''')
+            await browser.action(page, {'type': 'click', 'target': {'css': '#late'}, 'timeout': 1000}, [], tmp_path)
+            assert await page.locator('#late').inner_text() == 'true'
+            await page.set_content('<button class="duplicate">One</button><button class="duplicate">Two</button>')
+            with pytest.raises(ValueError, match='matched 2 elements'):
+                await browser.action(page, {'type': 'click', 'target': {'css': '.duplicate'}, 'timeout': 300}, [], tmp_path)
+            started = time.monotonic()
+            with pytest.raises(ValueError, match='within 250 ms'):
+                await browser.action(page, {'type': 'click', 'target': {'css': '#missing'}, 'timeout': 250}, [], tmp_path)
+            assert time.monotonic() - started < .8
+            # Attachment and visibility consume the same budget, not 250 ms each.
+            await page.set_content('''<body><script>setTimeout(() => {
+              document.body.insertAdjacentHTML('beforeend', '<button id="slow" style="display:none">Ready</button>');
+              setTimeout(() => document.querySelector('#slow').style.display = 'block', 350);
+            }, 150)</script></body>''')
+            started = time.monotonic()
+            with pytest.raises(ValueError, match='within 250 ms'):
+                await browser.action(page, {'type': 'click', 'target': {'css': '#slow'}, 'timeout': 250}, [], tmp_path)
+            assert time.monotonic() - started < .45
+            await chrome.close()
+    asyncio.run(exercise())
+
+
 def test_story_errors_name_the_beat_and_operation(tmp_path):
     p = board(tmp_path / 'story.toml', 'http://localhost/', '[[beat.action]]\ntype="key"\nkey="Tab"')
     with pytest.raises(ValueError, match=r"beat 'result', action 1 \(key\): target needs exactly one"):

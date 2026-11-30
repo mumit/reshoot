@@ -36,14 +36,33 @@ async def action(page, entry, events, root, hand=None):
         await page.wait_for_timeout(400)
         return
     item = locator(page, entry['target'])
+    budget = timeout / 1000
+    async def ready(operation, timed=True):
+        # DOM waits and input share one budget. Presentation delays (cursor motion
+        # and deliberate typing rhythm) do not consume the app's readiness time.
+        nonlocal budget
+        from playwright.async_api import TimeoutError as BrowserTimeout
+        if budget <= 0:
+            raise ValueError(f'{kind} target {entry["target"]} did not become ready within {timeout:g} ms')
+        started = time.monotonic()
+        try:
+            return await operation(timeout=max(1, budget * 1000)) if timed else await operation()
+        except BrowserTimeout:
+            raise ValueError(f'{kind} target {entry["target"]} did not become ready within {timeout:g} ms') from None
+        finally:
+            budget -= time.monotonic() - started
     if kind == 'wait':
-        await item.wait_for(state='visible', timeout=timeout)
+        await ready(lambda **kw: item.wait_for(state='visible', **kw))
         return
-    if (found := await item.count()) != 1:
+    found = await ready(item.count, timed=False)
+    if found == 0:
+        await ready(lambda **kw: item.wait_for(state='attached', **kw))
+        found = await ready(item.count, timed=False)
+    if found != 1:
         target = ', '.join(f'{k} = {v!r}' for k, v in entry['target'].items())
         raise ValueError(f'{kind} target {{{target}}} matched {found} elements; it must match exactly one')
-    await item.scroll_into_view_if_needed(timeout=timeout)
-    box = await item.bounding_box()
+    await ready(item.scroll_into_view_if_needed)
+    box = await ready(item.bounding_box)
     rect = [box[k] for k in ('x', 'y', 'width', 'height')] if box else None
     events.append((time.monotonic(), {'kind': 'act', 'phase': 'start', 'rect': rect}))
     if box:
@@ -53,27 +72,29 @@ async def action(page, entry, events, root, hand=None):
     if hand and box and kind in ('click', 'type', 'select', 'check'):
         await page.evaluate('() => __demo.tap()')
     if kind == 'click':
-        await item.click(timeout=timeout)
+        await ready(item.click)
     elif kind == 'type':
-        await item.click(timeout=timeout)
+        await ready(item.click)
         if entry.get('clear', True):
-            await item.fill('', timeout=timeout)
+            await ready(lambda **kw: item.fill('', **kw))
         if not hand:
-            await item.press_sequentially(entry['text'], delay=65, timeout=timeout)
+            for ch in entry['text']:
+                await ready(lambda **kw: item.press_sequentially(ch, **kw))
+                await page.wait_for_timeout(65)
         else:  # an uneven rhythm, a little longer after a space
             for ch in entry['text']:
-                await page.keyboard.type(ch)
+                await ready(lambda: page.keyboard.type(ch), timed=False)
                 await page.wait_for_timeout(1000 / hand['typing'] * (0.55 + hand['random']() * 0.9) + (70 if ch == ' ' else 0))
     elif kind == 'select':
         if not hand:
             await page.wait_for_timeout(250)  # let the cursor rest on the control before the choice changes
-        await item.select_option(entry['option'], timeout=timeout)
+        await ready(lambda **kw: item.select_option(entry['option'], **kw))
     elif kind == 'check':
-        await item.set_checked(entry.get('checked', True), timeout=timeout)
+        await ready(lambda **kw: item.set_checked(entry.get('checked', True), **kw))
     elif kind == 'key':
-        await item.press(entry['key'], timeout=timeout)
+        await ready(lambda **kw: item.press(entry['key'], **kw))
     elif kind == 'upload':
-        await item.set_input_files(str((root / entry['file']).resolve()), timeout=timeout)
+        await ready(lambda **kw: item.set_input_files(str((root / entry['file']).resolve()), **kw))
     events.append((time.monotonic(), {'kind': 'act', 'phase': 'end', 'rect': rect}))
 
 

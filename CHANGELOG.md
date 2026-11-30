@@ -24,6 +24,10 @@ change project files or commands.
 
 ### Fixed
 
+- Browser actions wait for controls that appear after loading instead of
+  immediately reporting a missing control. Readiness and input share the action's
+  timeout; deliberate cursor and typing motion do not consume that waiting time.
+  Ambiguous controls still stop the step.
 - Cancelling an update from an older page no longer stops a newer job. A
   finished or finishing job is no longer reported as cancelled after it saved
   its result. The studio and server use the same rules for available actions,

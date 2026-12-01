@@ -234,3 +234,11 @@ count=1
     stopped = preflight.check(tmp_path)
     assert not stopped['ok'] and stopped['stage'] == 'initial-state' and len(stopped['runs']) == 1
     assert json.loads((tmp_path / 'notes.json').read_text()) == ['Bike']
+
+
+def test_environment_credential_typing_stays_off_camera(tmp_path):
+    from reshoot import story
+    path = tmp_path / 'story.toml'
+    path.write_text('schema_version=1\nurl="http://localhost/"\n[[beat]]\nid="login"\n[[beat.action]]\ntype="type"\ntarget={css="#password"}\ntext_env="DEMO_PASSWORD"\n')
+    with pytest.raises(ValueError, match='off-camera'):
+        story.load(path)

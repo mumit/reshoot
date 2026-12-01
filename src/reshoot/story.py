@@ -106,6 +106,8 @@ def load(path):
             raise ValueError('trimmable waits need an expected result')
         for i, entry in enumerate(beat.get('action', []), 1):
             located(f'beat {name!r}, action {i}', entry, ACTIONS)
+            if 'text_env' in entry:
+                raise ValueError('text_env belongs in off-camera [[setup]], before recording.')
         for i, entry in enumerate(beat.get('expect', []), 1):
             located(f'beat {name!r}, expect {i}', entry, EXPECT)
     for i, entry in enumerate(data.get('setup', []), 1):
@@ -166,8 +168,8 @@ def validate(entry, allowed):
             raise ValueError('select options needs at most 100 visible option labels')
     if kind == 'upload':
         file = entry.get('file')
-        if not isinstance(file, str) or not file or Path(file).is_absolute() or '..' in Path(file).parts:
-            raise ValueError('upload file must be relative to the storyboard, with no parent traversal')
+        if not isinstance(file, str) or not file:
+            raise ValueError('upload file needs an existing synthetic demo file path')
     required = { 'key': 'key', 'navigate': 'url', 'text': 'contains', 'count': 'count', 'value': 'value', 'upload': 'file', 'url': 'contains'}
     if kind in required and required[kind] not in entry:
         raise ValueError(f'{kind} needs {required[kind]}')

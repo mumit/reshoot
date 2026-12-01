@@ -409,3 +409,17 @@ def test_help_lists_every_command_once_by_group(capsys):
     assert out.index('Start here:') < out.index('  create ') < out.index('Lower level:') and 'Other:' not in out
     listed = [name for _, names in cli.GROUPS for name in names]
     assert len(listed) == len(set(listed))
+
+
+@pytest.mark.browser
+def test_recorder_keeps_a_blocking_popup_issue_without_recording_another_page(tmp_path):
+    import asyncio
+    from reshoot import rec, story
+    calls = []
+    async def drive(page):
+        await page.cmd('Runtime.evaluate', expression="window.open('about:blank', '_blank')", userGesture=True)
+    asyncio.run(rec.session('about:blank', 640, 360, calls, headless=True, drive=drive))
+    assert any(event['kind'] == 'unsupported-tab' for _, event in calls)
+    path = tmp_path / 'popup.toml'
+    rec.write_toml(path, 'about:blank', '640x360@1', calls)
+    assert any('popup ownership' in beat.get('recording_issue', '') for beat in story.load(path)['beat'])

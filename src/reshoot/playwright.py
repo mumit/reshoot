@@ -17,7 +17,10 @@ class Locator:
     def press(self, key): self.demo.action('key', self.target, key=key)
     def check(self): self.demo.action('check', self.target, checked=True)
     def uncheck(self): self.demo.action('check', self.target, checked=False)
-    def set_input_files(self, file): self.demo.action('upload', self.target, file=str(file))
+    def set_input_files(self, file):
+        if Path(file).is_absolute() or '..' in Path(file).parts:
+            raise ValueError('Adapter uploads use portable demo files inside the storyboard folder.')
+        self.demo.action('upload', self.target, file=str(file))
 
     def select_option(self, *, label):
         self.demo.action('select', self.target, **({'options': label} if isinstance(label, list) else {'option': label}))

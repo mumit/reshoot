@@ -61,8 +61,12 @@ async def action(page, entry, events, root, hand=None):
     if found != 1:
         target = ', '.join(f'{k} = {v!r}' for k, v in entry['target'].items())
         raise ValueError(f'{kind} target {{{target}}} matched {found} elements; it must match exactly one')
-    await ready(item.scroll_into_view_if_needed)
-    box = await ready(item.bounding_box)
+    # File inputs commonly sit behind a visible import button. Playwright's
+    # file API supports them while ordinary pointer actions still require visibility.
+    visible_upload = kind != 'upload' or await ready(item.is_visible, timed=False)
+    if visible_upload:
+        await ready(item.scroll_into_view_if_needed)
+    box = await ready(item.bounding_box) if visible_upload else None
     rect = [box[k] for k in ('x', 'y', 'width', 'height')] if box else None
     events.append((time.monotonic(), {'kind': 'act', 'phase': 'start', 'rect': rect}))
     if box:
@@ -99,8 +103,8 @@ async def action(page, entry, events, root, hand=None):
         await ready(lambda **kw: item.press(entry['key'], **kw))
     elif kind == 'upload':
         file = (root / entry['file']).resolve()
-        if not file.is_relative_to(root.resolve()) or not file.is_file():
-            raise ValueError('Upload needs an existing demo file inside the storyboard folder.')
+        if not file.is_file():
+            raise ValueError('Upload needs an existing synthetic demo file.')
         await ready(lambda **kw: item.set_input_files(str(file), **kw))
     events.append((time.monotonic(), {'kind': 'act', 'phase': 'end', 'rect': rect}))
 

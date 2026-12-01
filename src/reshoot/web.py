@@ -126,6 +126,9 @@ class Page:
                 self.loaded.clear()
             elif m.get("method") == "Page.frameStartedNavigating" and m["params"].get("navigationType") != "sameDocument":
                 self.loaded.clear()
+            elif m.get("method") == "Page.windowOpen":
+                self.calls.append((time.monotonic(), {'kind': 'unsupported-tab',
+                    'message': 'This action opens another tab or popup. Keep this draft and use a supported single-page task; popup ownership is not recorded.'}))
             elif m.get("method") == "Runtime.bindingCalled":
                 p = m["params"]
                 (self.events if p["name"] == "__reshoot" else self.calls).append((time.monotonic(), json.loads(p["payload"])))

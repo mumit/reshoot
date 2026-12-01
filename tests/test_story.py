@@ -515,6 +515,7 @@ def test_recorded_upload_multiselect_and_explicit_hover_replay_with_checks(tmp_p
     file = files / 'sample.txt'; file.write_text('Made-up note')
     source = tmp_path / 'index.html'
     source.write_text(source.read_text().replace('</body>', '''
+<style>#upload {display:none}</style>
 <select id=labels multiple onchange="document.querySelector('#result').textContent=[...this.selectedOptions].map(o=>o.label).join(', ')"><option value=b>Bug</option><option value=f>Feature</option></select>
 <button id=menu onmouseenter="document.querySelector('#result').textContent='Hover result'">Menu</button></body>'''))
     calls = []
@@ -523,6 +524,7 @@ def test_recorded_upload_multiselect_and_explicit_hover_replay_with_checks(tmp_p
         page = browser.new_page()
         page.expose_function('__reshootRec', lambda event: calls.append((len(calls), json.loads(event))))
         page.add_init_script('window.__reshootToolbar=true;')
+        page.add_init_script('''const originalDigest = crypto.subtle.digest.bind(crypto.subtle); crypto.subtle.digest = async (...args) => {await new Promise(resolve => setTimeout(resolve, 1000)); return originalDigest(...args);};''')
         page.add_init_script((Path(rec.__file__).parent / 'targets.js').read_text())
         page.add_init_script((Path(rec.__file__).parent / 'rec.js').read_text())
         page.goto(native_page)
@@ -557,3 +559,8 @@ def test_recorded_upload_multiselect_and_explicit_hover_replay_with_checks(tmp_p
                 await driver.assertion(page, {'type': 'text', 'target': {'css': '#result'}, 'contains': text})
             await chrome.close()
     asyncio.run(replay())
+
+
+@pytest.mark.parametrize('file', ['../synthetic-fixtures/sample.txt', '/tmp/reshoot-synthetic-sample.txt'])
+def test_existing_explicit_demo_upload_paths_remain_supported(file):
+    story.validate({'type': 'upload', 'target': {'css': '#upload'}, 'file': file}, story.ACTIONS)

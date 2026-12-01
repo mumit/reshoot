@@ -56,7 +56,12 @@ Do not push, publish, accept demonstration media or recruit outside users.
       no network requests or page errors on a narrow page. Storage tests cover
       accepted/recent/recut/export protection, no-write inspection and stale-plan
       rejection. Real notes deliverables are checked in integrated validation.
-- [ ] Mac packaging: thin application prototype retaining the engine and Studio.
+- [x] Mac packaging: thin application prototype retaining the engine and Studio.
+      Built and moved an ad-hoc signed bundle containing standalone Python,
+      engine/browser dependencies, pinned Chromium and relocated encoding
+      libraries. Bundled doctor, notes preview and owned Studio shutdown pass
+      with isolated HOME/PATH. Native WKWebView opens and plays the synthetic
+      project; inspected only its window. Clean-machine validation is outstanding.
 - [ ] Evidence: synthetic update benchmark, integrated regression checks, encoded
       frame inspection, documentation links/examples and plugin validation.
 

@@ -237,6 +237,7 @@ def test_pinned_browser_is_explicit_and_missing_revision_is_actionable(tmp_path,
 
 def test_installation_reports_source_separately_from_distribution():
     result = setup.installation()
-    assert result['checkout_version'] == '0.3.14'
+    import tomllib
+    assert result['checkout_version'] == tomllib.loads((Path(__file__).parents[1] / 'pyproject.toml').read_text())['project']['version']
     assert result['distribution_version']
     assert isinstance(result['version_mismatch'], bool)

@@ -341,12 +341,13 @@ def main(a):
         if edit_path and Path(edit_path).is_file():
             report['inputs']['edit_sha256'] = digest(edit_path)
     root = shoot.get('_root', str(Path.cwd()))
-    revision = subprocess.run(['git', '-C', root, 'rev-parse', 'HEAD'], capture_output=True, text=True)
-    if revision.returncode == 0:
-        dirty = subprocess.run(['git', '-C', root, 'status', '--porcelain'], capture_output=True).stdout
-        tracked_diff = subprocess.run(['git', '-C', root, 'diff', 'HEAD', '--binary'], capture_output=True).stdout
-        report['inputs']['tracked_diff_sha256'] = __import__('hashlib').sha256(tracked_diff).hexdigest()
-        report['inputs'].update(commit=revision.stdout.strip(), dirty=bool(dirty), dirty_index_sha256=__import__('hashlib').sha256(dirty).hexdigest())
+    if not os.environ.get('RESHOOT_NO_GIT'):
+        revision = subprocess.run(['git', '-C', root, 'rev-parse', 'HEAD'], capture_output=True, text=True)
+        if revision.returncode == 0:
+            dirty = subprocess.run(['git', '-C', root, 'status', '--porcelain'], capture_output=True).stdout
+            tracked_diff = subprocess.run(['git', '-C', root, 'diff', 'HEAD', '--binary'], capture_output=True).stdout
+            report['inputs']['tracked_diff_sha256'] = __import__('hashlib').sha256(tracked_diff).hexdigest()
+            report['inputs'].update(commit=revision.stdout.strip(), dirty=bool(dirty), dirty_index_sha256=__import__('hashlib').sha256(dirty).hexdigest())
     app, t0, failure, interrupted = None, time.monotonic(), None, False
     timeout = shoot.get('timeout', 600)
     report.update(id=shoot.get('_run_id') or __import__('uuid').uuid4().hex, exports=shoot.get('_exports', {}),

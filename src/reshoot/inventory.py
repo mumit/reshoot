@@ -1,5 +1,6 @@
 """Read-only inventory of explicitly configured documentation demos."""
 import json
+import os
 import subprocess
 import tomllib
 from pathlib import Path
@@ -26,8 +27,8 @@ def inspect(manifest):
         try:
             state = workflow.inspect(folder)
             accepted = next((report['id'] for _, report in review.runs(folder) if report.get('review_status') == 'completed'), None)
-            revision = subprocess.run(['git', '-C', str(folder), 'rev-parse', 'HEAD'], capture_output=True, text=True, timeout=5)
-            row.update(ok=True, source_revision=revision.stdout.strip() if revision.returncode == 0 else None,
+            revision = subprocess.run(['git', '-C', str(folder), 'rev-parse', 'HEAD'], capture_output=True, text=True, timeout=5) if not os.environ.get('RESHOOT_NO_GIT') else None
+            row.update(ok=True, source_revision=revision.stdout.strip() if revision and revision.returncode == 0 else None,
                        source_fingerprint=state['revision'], last_successful=state['run'], last_accepted=accepted,
                        pending=state['workflow']['pending'], changes=state['workflow'].get('changes', []),
                        next=state['workflow']['action'], failure=state['failure'],

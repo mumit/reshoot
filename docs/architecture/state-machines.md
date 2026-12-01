@@ -206,3 +206,35 @@ See [the validation record](../validation/2026-11-08-state-machines.md) for curr
 checks, evidence and limitations. The previous [product review](../reviews/2026-11-05-product-review.md)
 and [improvement plan](../plans/2026-11-05-product-improvements.md) remain historical
 context; this work does not silently mark their other proposals complete.
+
+## November 30 review additions
+
+- `auth.py` validates demo-only state/environment references and initializes each
+  recording, repair and demonstration context. Private state bytes are never
+  copied into source history or export bundles. Initial-state checks run before
+  recording the task; successful execution does not establish remote determinism.
+- `preflight.py` owns a two-run local observation under `takes/preflight/`.
+  Setup/auth/reset/initial-state/task/timeout/cancelled results stay separate.
+  Source changes invalidate the observation; preflight never accepts media.
+- `framing.trial` owns separate recording-view trials. They cannot replace
+  `latest`, become accepted runs, be recut or exported. Saving a chosen size is
+  an ordinary reversible source edit followed by a fresh complete preview.
+- `differences.py` owns descriptive action/presentation/intent/input changes and
+  advisory thumbnail measurements. Exact source/frame hashes remain authoritative
+  for identity. `proof.py` gates removed proof against an explicit baseline and
+  exact check-set acknowledgement; it has no authority over media acceptance.
+- `playwright.py` exports the supported synchronous, explicit-step subset into
+  the ordinary storyboard contract. Export alone never labels checks verified.
+  Actions after checks, nested steps and unsupported APIs fail before output.
+- `chapters.py` and `release.py` create new pending-review derivatives from exact
+  complete run evidence and export time maps. `storage.reference` registers their
+  source IDs even for output outside the project. Source acceptance does not
+  accept the derivative. No new general editor or hosted state is introduced.
+- `storage.py` observes usage without writes. An explicit unchanged plan is the
+  deletion boundary. Shared recording/derivative locks exclude exclusive pruning;
+  accepted/recent/referenced history is protected. Unknown external copies and
+  live unsaved browser fields remain unobservable.
+- `desktop.py` owns one local Studio server and job lifecycle for the optional
+  Mac prototype. The native shell owns the backend process and packaged tools;
+  the existing Studio owns edits and run review. Quitting cancels/waits for jobs.
+  A local relocated build is not evidence of clean-machine distribution.

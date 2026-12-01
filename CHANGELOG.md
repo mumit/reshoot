@@ -8,6 +8,11 @@ change project files or commands.
 
 ### Added
 
+- A local Mac packaging prototype embeds Studio, opens projects, remembers the
+  last project, saves downloads and owns its backend lifecycle. Its build bundles
+  Python, the engine, pinned Chromium and encoding libraries. Clean-machine
+  installation, signing/notarization and distribution remain unvalidated.
+
 - `reshoot chapters` builds offline searchable video documentation with checked
   screenshots and exact timeline seeks. `reshoot release` makes a new labeled
   before-and-after clip of the same checked beat. Both retain source references

@@ -157,3 +157,11 @@ tool versions; use the same OS image and fonts when comparing visual changes.
 `doctor --json` separates the imported checkout from installed distribution
 metadata and reports a version mismatch. Refresh stale editable metadata with
 `uv sync --inexact --extra browser` in that checkout.
+
+## Local Mac prototype
+
+A [Mac packaging experiment](../packaging/macos/README.md) embeds Studio while
+keeping the same engine and project files. Build it locally for evaluation.
+It owns Python, the recording browser and encoding tools; voice downloads and
+VHS remain separate. Clean-machine installation and a signed release are not
+validated. Continue using the CLI installation above for the supported workflow.

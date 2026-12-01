@@ -31,7 +31,7 @@ def inspect(manifest):
                        source_fingerprint=state['revision'], last_successful=state['run'], last_accepted=accepted,
                        pending=state['workflow']['pending'], changes=state['workflow'].get('changes', []),
                        next=state['workflow']['action'], failure=state['failure'],
-                       freshness='known pending changes' if state['workflow']['pending'] else 'saved source matches' if state['workflow']['known'] else 'unobserved')
+                       freshness='not recorded' if not state['run'] else 'known pending changes' if state['workflow']['pending'] else 'saved source matches' if state['workflow']['known'] else 'unobserved')
         except (ValueError, OSError) as error:
             row.update(ok=False, error=str(error), freshness='unobserved')
         result.append(row)

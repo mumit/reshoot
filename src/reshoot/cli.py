@@ -10,9 +10,9 @@ class Examples(argparse.HelpFormatter):
 
 
 # The order a newcomer meets the commands in; reshoot --help lists them this way.
-GROUPS = [('Start here', ['create', 'studio', 'inventory', 'status', 'doctor', 'auth', 'preflight', 'upgrade']),
+GROUPS = [('Start here', ['create', 'studio', 'inventory', 'storage', 'status', 'doctor', 'auth', 'preflight', 'upgrade']),
           ('Record and review', ['preview', 'run', 'recut', 'runs', 'review', 'accept', 'export', 'compare', 'proof', 'repair', 'playwright']),
-          ('Shape the video', ['step', 'recipe', 'style', 'frame', 'audio', 'sequence', 'screenshot', 'tour']),
+          ('Shape the video', ['step', 'recipe', 'style', 'frame', 'audio', 'sequence', 'screenshot', 'tour', 'chapters', 'release']),
           ('Lower level', ['init', 'rec', 'web', 'window', 'edit', 'check', 'gif', 'last-change', 'skills'])]
 
 
@@ -239,6 +239,34 @@ def main(argv=None):
     p.add_argument('--replace', action='store_true',
                    help='replace skills already there, such as after an upgrade; changes made to them are lost')
     p.set_defaults(run=skills.install)
+    from reshoot import chapters, release, storage
+    p = sub.add_parser('chapters', help='build offline searchable video documentation from a checked run',
+                       description='Copy one exact export, checked result frames and caption/narration transcript into a new offline folder. Chapter seeks use its saved export timeline. The new bundle needs review; no media is accepted or published.')
+    p.add_argument('run_path', help='complete local run')
+    p.add_argument('--directory', required=True, help='new output folder')
+    p.add_argument('--export', help='video path inside the run; default: first exported video')
+    p.set_defaults(run=chapters.main)
+    p = sub.add_parser('release', help='export a labeled before-and-after clip of the same checked beat',
+                       description='Make a new silent side-by-side MP4 from the first mapped export in two complete runs. The shorter side holds its last frame. Review and scan the new export before sharing. It does not inherit source acceptance.')
+    p.add_argument('previous', help='earlier local run')
+    p.add_argument('current', help='current local run')
+    p.add_argument('beat', help='same checked story/beat ID in both runs')
+    p.add_argument('--directory', required=True, help='new clip output folder')
+    p.add_argument('--seconds', type=float, help='explicit clip duration, at most 30 seconds')
+    p.set_defaults(run=release.main)
+    p = sub.add_parser('storage', help='inspect recording storage and explicitly prune unreferenced history',
+                       description='Usage and plans are read-only. Protect accepted runs, recent successes/failures and local references. Only an explicit prune with an unchanged saved plan deletes eligible takes/runs folders. Active recording holds a shared lock against pruning.')
+    operations = p.add_subparsers(dest='operation', required=True)
+    command = operations.add_parser('plan', help='inspect usage and optionally save a pruning plan')
+    command.add_argument('project', help='project folder or reshoot.toml')
+    command.add_argument('--keep', type=int, default=5, help='retain this many recent runs of each outcome, at least one')
+    command.add_argument('--out', help='new plan JSON outside takes/ and accepted/')
+    command.add_argument('--json', action='store_true', help='print structured usage, references and candidates')
+    command.set_defaults(run=storage.main)
+    command = operations.add_parser('prune', help='delete only eligible runs in an unchanged explicit plan')
+    command.add_argument('project', help='project folder or reshoot.toml')
+    command.add_argument('--plan', required=True, help='reviewed plan JSON from storage plan')
+    command.set_defaults(run=storage.main)
     from reshoot import inventory
     p = sub.add_parser('inventory', help='inspect configured documentation demos without recording',
                        description='Read a schema-versioned inventory TOML with explicit [[demo]] project and documentation paths. Lists local source freshness, last successful/accepted runs and the next action. Remote state is unobserved. No probes, servers or source writes.')

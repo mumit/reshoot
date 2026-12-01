@@ -98,7 +98,8 @@ def record(project, beat, mode='replace', headless=False, drive=None, draft_id=N
         demonstration.fail(data, error)
         if isinstance(error, Exception):
             from reshoot.safety import redact
-            raise ValueError(redact(str(error))) from error
+            from reshoot.auth import public_error
+            raise ValueError(redact(public_error(str(error), data['board']))) from None
         raise
     finally:
         if app:

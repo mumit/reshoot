@@ -356,9 +356,9 @@ async def capture(board, a, frames, out, metadata, spoken):
                     try:
                         actual = await perform(entry, 'expect', index, current)
                     except Exception as error:
-                        result['expectations'].append({'type': entry['type'], 'status': 'failed', 'error': redact(str(error))})
+                        result['expectations'].append({'type': entry['type'], 'status': 'failed', 'error': redact(auth.public_error(str(error), board))})
                         raise
-                    result['expectations'].append({'type': entry['type'], 'status': 'passed', 'actual': redact(str(actual)), 'at': time.monotonic()})
+                    result['expectations'].append({'type': entry['type'], 'status': 'passed', 'actual': redact(auth.public_error(str(actual), board)), 'at': time.monotonic()})
                 if errors:
                     raise RuntimeError('page error: ' + '; '.join(errors))
                 result.update(verified_at=time.monotonic(), trim_wait=bool(beat.get('trim_wait')), min_reading=max(beat.get('min_reading', 0), board.get('caption', {}).get('min_seconds', 0)))

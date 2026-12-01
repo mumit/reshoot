@@ -255,6 +255,10 @@ def execute(cmd, timeout, cwd=None, extra=None, out=None):
         stop_app(proc, leftovers=False)
 
 
+from reshoot.storage import recording
+
+
+@recording
 def main(a):
     path = Path(a.config)
     if not path.exists():

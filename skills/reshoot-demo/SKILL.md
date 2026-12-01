@@ -13,7 +13,7 @@ jobs and unsaved fields are not checked.
 
 ## Set up
 
-Requires reshoot CLI 0.3.14 or newer. Run `reshoot --version`. If it is older, or `reshoot doctor` says a newer release is out, upgrade with `reshoot upgrade --yes`. If the CLI is missing, use the repository's documented installation; do not invent commands for another version.
+Run `reshoot --version`. Use 0.3.14 or newer and inspect `--help` before using unreleased commands. Upgrade with `reshoot upgrade --yes` when needed; follow the repository installation guide if missing.
 
 Run `reshoot doctor --config CONFIG --probe`. Its synthetic encoding, browser
 and text-scan probes do not validate the app, faces or final media. Fix failures
@@ -50,7 +50,7 @@ after applying. See [step demonstrations](https://github.com/mumit/reshoot/blob/
 
 For persistent browser apps, configure [demo login and starting checks](https://github.com/mumit/reshoot/blob/main/guide/projects.md#demo-login-and-initial-state), then run `reshoot preflight PROJECT`. `reshoot auth login --project PROJECT` waits for a person; never start it unattended. Use environment references for unattended demo credentials.
 
-For multiple demos use `reshoot inventory demos.toml --json`.
+Inspect multiple demos with `reshoot inventory demos.toml --json`.
 
 For shared tests, use the [explicit Playwright adapter](https://github.com/mumit/reshoot/blob/main/guide/playwright.md).
 
@@ -62,7 +62,6 @@ Save a brief, capture recipe and edit script in a demo folder. Check Screen Reco
 
 - Keep captions short and explain the result, not the click. Leave time to read.
 - Judge text in the README GIF, usually 800 px wide. When the content is a narrow column in a 1280x720 frame, set a narrower `size`, such as `"960x540"`, or `zoom = true`. A narrower viewport enlarges text; a higher pixel ratio does not.
-- Use visible option labels for `select`.
 - Small text: try `reshoot preview CONFIG --view-size 640x480@2`. Inspect, save with `reshoot frame record --size 640x480@2 --project PROJECT`, then record again. Trials leave `latest` unchanged and cannot be accepted/exported.
 - TOML captions are drawn after recording, so `reshoot recut RUN` can change their words and look. Python captions are drawn in the page.
 - Say when a response is mocked or a wait was shortened. Do not change the product claim to make a recording finish.
@@ -89,4 +88,6 @@ Changes the owner makes in the studio are saved to the storyboard, `edit.toml` a
 
 Commit, push or publish only within the owner's existing authorization; creating local files is not publishing. Keep changes in the demo folder. Do not edit the app's README, `.gitignore` or other files unless asked: offer the Markdown that would add the GIF instead.
 
-For optional CI proof policy, run `reshoot proof check OLD NEW --ack demo/proof-ack.json`. Show removed checks to the owner. Run `proof acknowledge` only when the owner explicitly intends those removals; it does not accept media.
+Optional CI proof policy: `reshoot proof check OLD NEW --ack demo/proof-ack.json`. Show removed checks to the owner. Run `proof acknowledge` only when the owner explicitly intends those removals; it does not accept media.
+
+For chaptered docs, release clips and explicit storage plans, follow [local outputs](https://github.com/mumit/reshoot/blob/main/guide/projects.md#documentation-and-release-exports). Never prune history without an explicit cleanup request.

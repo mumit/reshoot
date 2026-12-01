@@ -458,3 +458,45 @@ error without hiding the others. It starts no app or tool checks and writes
 nothing. A recording's age does not prove it is stale; remote app and database
 changes remain unobserved. Destination existence does not prove published media
 matches the current run. Keep inventory paths inside the inventory folder.
+
+## Documentation and release exports
+
+Run `reshoot chapters demo/latest --directory takes/documentation` for an offline
+`index.html`, one exact exported video, checked result screenshots and a searchable
+caption/narration transcript. Click a chapter title to seek the video. Chapters
+follow the selected export's saved timeline, including repeated appearances.
+Choose another video with `--export PATH_IN_RUN`. Steps without checked result
+frames are omitted. The text describes captured captions and narration; it is
+not automatic speech recognition. The page works from disk without a service.
+
+Run `reshoot release OLD_RUN NEW_RUN notes/search --directory takes/release` to
+show the same checked story/beat from both exact runs. The first mapped video
+export on each side is used. It produces a labeled, silent MP4, with each side
+fitted inside its frame. The shorter step holds its last frame. A step repeated
+in a cut needs a simpler export first. `--seconds N` sets an explicit duration,
+at most 30 seconds. The manifest records exact source files and intervals.
+
+Choose a new folder outside the source runs for either output. Review the new
+bundle or clip before sharing. Source acceptance does not accept this derivative.
+For a clip, run `reshoot check comparison.mp4 --review review` inside its output
+folder, inspect the sheets and watch the whole video. Nothing is published.
+Both commands register their source runs under the project's local
+`takes/references/`, even when the output goes elsewhere.
+
+## Recording storage
+
+Run `reshoot storage plan demo --keep 5 --json` to inspect usage and references
+without changing files. It counts local recording storage; only old unreferenced
+`takes/runs/` history is eligible for deletion. The most recent successful and
+failed runs, accepted recordings, recut sources and locally registered exports
+are protected. Other takes, saved editing history, view trials and voice caches
+remain in place. Unknown external copies cannot be discovered automatically.
+
+Save a plan outside `takes/` and `accepted/` with
+`reshoot storage plan demo --keep 5 --out demo/storage-plan.json`. Read its exact
+run IDs and reasons. To remove those eligible folders, explicitly run
+`reshoot storage prune demo --plan demo/storage-plan.json`. It refuses an outdated
+or edited candidate list. A recording or derivative export holds a shared lock;
+pruning waits for it and checks the plan again. A new recording, changed file or
+new reference requires a new plan. Keep at least one recent run of each outcome.
+There is no automatic cleanup and deleted history cannot be undone.

@@ -153,3 +153,15 @@ file. See [record demo uploads](projects.md#record-a-demo-upload-or-multiple-cho
 Unsupported interactions retain a blocking draft. These actions require TOML.
 
 For a pinned Chromium revision, follow [pinned browser setup](install.md#use-the-pinned-recording-browser). `doctor --json` includes browser selection and separate source/distribution installation metadata.
+
+| Job | Command |
+|---|---|
+| Searchable offline video docs | `reshoot chapters demo/latest --directory takes/documentation` |
+| Before-and-after checked beat | `reshoot release OLD_RUN NEW_RUN notes/search --directory takes/release` |
+| Inspect storage without changes | `reshoot storage plan demo --keep 5 --json` |
+| Save a reviewable retention plan | `reshoot storage plan demo --keep 5 --out demo/storage-plan.json` |
+| Remove only that unchanged plan's eligible history | `reshoot storage prune demo --plan demo/storage-plan.json` |
+
+See [documentation and release exports](projects.md#documentation-and-release-exports)
+and [recording storage](projects.md#recording-storage). These commands require the
+unreleased version containing them.

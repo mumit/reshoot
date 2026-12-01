@@ -8,6 +8,15 @@ change project files or commands.
 
 ### Added
 
+- `reshoot chapters` builds offline searchable video documentation with checked
+  screenshots and exact timeline seeks. `reshoot release` makes a new labeled
+  before-and-after clip of the same checked beat. Both retain source references
+  and need their own review; neither accepts or publishes media.
+- `reshoot storage plan` reports usage and protected references without changes.
+  Explicit `storage prune --plan` deletes only unchanged eligible history,
+  protecting accepted runs, recent outcomes and referenced sources. Recording
+  and derivative exports hold shared locks against pruning.
+
 - `reshoot inventory demos.toml` lists explicitly configured demos, source
   freshness, successful/accepted runs and documentation destinations without
   recording or probing tools. Remote state stays unobserved.

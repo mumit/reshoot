@@ -48,9 +48,14 @@ Do not push, publish, accept demonstration media or recruit outside users.
       a storyboard whose native recording passes the same declared checks.
       Unsupported calls and input after assertions preserve the output.
 - [x] Inventory: configured demos, source freshness, runs and documentation links.
-- [ ] Documentation: local chaptered video with searchable transcript and screens.
-- [ ] Release clips: checked before-and-after beat export with source references.
-- [ ] Storage: read-only usage and explicit retention protecting referenced runs.
+- [x] Documentation: local chaptered video with searchable transcript and screens.
+- [x] Release clips: checked before-and-after beat export with source references.
+- [x] Storage: read-only usage and explicit retention protecting referenced runs.
+      Encoded synthetic clips have the expected video geometry and no audio;
+      exact source bindings remain unchanged. Offline search/seek passes with
+      no network requests or page errors on a narrow page. Storage tests cover
+      accepted/recent/recut/export protection, no-write inspection and stale-plan
+      rejection. Real notes deliverables are checked in integrated validation.
 - [ ] Mac packaging: thin application prototype retaining the engine and Studio.
 - [ ] Evidence: synthetic update benchmark, integrated regression checks, encoded
       frame inspection, documentation links/examples and plugin validation.

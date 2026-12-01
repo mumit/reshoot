@@ -27,7 +27,8 @@ skipped to avoid invoking a developer-tools installer on a Mac without Git.
 
 The build refuses existing outputs and unresolved encoding-library references,
 runs the bundled synthetic doctor probes, and records dependency details in
-`Contents/Resources/build.json`. It uses ad-hoc signing for local evaluation.
+`Contents/Resources/build.json`, including the engine wheel hash, source revision
+and installed dependency versions. It uses ad-hoc signing for local evaluation.
 There is no publishing, signed release, notarization or DMG creation in this
 script. Redistribution and clean-machine installation are unvalidated.
 

@@ -82,8 +82,16 @@ def build(output):
                  'CFBundlePackageType': 'APPL', 'CFBundleShortVersionString': tomllib.loads((ROOT / 'pyproject.toml').read_text())['project']['version'], 'LSMinimumSystemVersion': platform.mac_ver()[0],
                  'NSHighResolutionCapable': True, 'NSAppTransportSecurity': {'NSAllowsLocalNetworking': True}}
         with (contents / 'Info.plist').open('wb') as file: plistlib.dump(plist, file)
+        from email.parser import Parser
+        dependencies = {}
+        for file in (resources / 'site').glob('*.dist-info/METADATA'):
+            package = Parser().parsestr(file.read_text())
+            dependencies[package['Name']] = package['Version']
+        from reshoot.run import repository_inputs
         metadata = {'kind': 'local-mac-prototype', 'architecture': platform.machine(), 'macos': platform.mac_ver()[0], 'python': sys.version,
                     'browser': chromium.parents[2].name, 'browser_executable': 'browser/Chromium.app/Contents/MacOS/' + chromium.name, 'encoding_libraries': libraries,
+                    'wheel_sha256': hashlib.sha256(wheel.read_bytes()).hexdigest(),
+                    'engine_source': repository_inputs(ROOT), 'dependencies': dependencies,
                     'scope': 'Local ad-hoc prototype. No clean-machine, signing identity, notarization or redistribution validation.'}
         (resources / 'build.json').write_text(json.dumps(metadata, indent=2))
         run('codesign', '--force', '--deep', '--sign', '-', stage)

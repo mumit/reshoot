@@ -5,15 +5,14 @@ description: Create a repeatable software demo with reshoot from an app and demo
 
 # Create a demo
 
-For a versioned browser project, if `reshoot --help` lists `status`, read
-`reshoot status PROJECT --json` first. Choose only an `enabled` action; `reason`
-says why not. Do not start one with `waits_for_person` unless the owner asks.
-`ok` means inspection succeeded, not that the demo passed. Tools, live studio
-jobs and unsaved fields are not checked.
+For a versioned browser project, read `reshoot status PROJECT --json` first.
+Choose only an `enabled` action; `reason` says why not. Do not start one with
+`waits_for_person` unless the owner asks. `ok` means inspection succeeded, not
+that the demo passed. Tools, live studio jobs and unsaved fields are not checked.
 
 ## Set up
 
-Run `reshoot --version`. Requires reshoot CLI 0.3.14 or newer. Inspect `--help` before using unreleased commands. Upgrade with `reshoot upgrade --yes` when needed; follow the repository installation guide if missing.
+Run `reshoot --version`. Requires reshoot CLI 0.3.15 or newer. Inspect `--help` before using unreleased commands. Upgrade with `reshoot upgrade --yes` when needed; follow the repository installation guide if missing.
 
 Run `reshoot doctor --config CONFIG --probe`. Its synthetic encoding, browser
 and text-scan probes do not validate the app, faces or final media. Fix failures

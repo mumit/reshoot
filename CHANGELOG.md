@@ -4,8 +4,6 @@ Each release names what changed for people making demos. Versions follow
 [semantic versioning](https://semver.org/); before 1.0, a minor version may
 change project files or commands.
 
-## Unreleased
-
 ### Added
 
 - Explicit local exports and run records register their source history for
@@ -76,22 +74,12 @@ change project files or commands.
   preview before changing the project. Inspect it, then save the view with Undo
   support and record again. The CLI equivalent is `preview --view-size SIZE`.
   View trials never replace the current run and cannot be accepted or exported.
-- `reshoot status PROJECT` shows the saved browser project's next action,
-  last successful recording, latest failure and saved-history recovery without
-  recording or changing files. `--json` lists available actions and reasons.
-  Recording tools, live studio jobs and unsaved fields are not checked. An
-  action is offered only where it applies, such as Repair control only for a
-  stopped step with a missing control, and `waits_for_person` marks the ones
-  that open a page or browser for someone to use.
 
 ### Changed
 
 - Fresh zoomed browser recordings measure app text and checked-result bounds
   through the camera at each sampled result hold, including a hint when zoom
   clips a result. Older zoomed takes still require visual inspection.
-- The studio checks the recording tools even after a successful recording.
-  If one is missing, its headline says so, though you can still review and
-  download earlier recordings.
 
 ### Fixed
 
@@ -108,6 +96,31 @@ change project files or commands.
   immediately reporting a missing control. Readiness and input share the action's
   timeout; deliberate cursor and typing motion do not consume that waiting time.
   Ambiguous controls still stop the step.
+
+## 0.3.15 (2026-11-09)
+
+Upgrade the project skills with `reshoot skills claude --directory . --replace`
+(or `codex`): they now need 0.3.15 and read `reshoot status` first. If you use
+the pull-request check, copy the new `examples/github/check.yml`.
+
+### Added
+
+- `reshoot status PROJECT` shows the saved browser project's next action,
+  last successful recording, latest failure and saved-history recovery without
+  recording or changing files. `--json` lists available actions and reasons.
+  Recording tools, live studio jobs and unsaved fields are not checked. An
+  action is offered only where it applies, such as Repair control only for a
+  stopped step with a missing control, and `waits_for_person` marks the ones
+  that open a page or browser for someone to use.
+
+### Changed
+
+- The studio checks the recording tools even after a successful recording.
+  If one is missing, its headline says so, though you can still review and
+  download earlier recordings.
+
+### Fixed
+
 - Cancelling an update from an older page no longer stops a newer job. A
   finished or finishing job is no longer reported as cancelled after it saved
   its result. The studio and server use the same rules for available actions,

@@ -208,8 +208,8 @@ or run `reshoot frame check demo/latest`.
 
 | Width | File |
 |---|---|
-| 800 wide (the default) | 327 KB |
-| 640 wide | 228 KB |
+| 800 wide (the default) | 268 KB |
+| 640 wide | 190 KB |
 
 ## Sound
 

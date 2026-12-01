@@ -183,18 +183,18 @@ def test_setup_panel_rechecks_and_continues_the_saved_notes_creation(tmp_path, m
             page.on('pageerror', lambda error: errors.append(str(error)))
             page.goto(url)
             expect(page.locator('#setup-panel')).to_contain_text('unset RESHOOT_CHROME')
-            expect(page.get_by_role('button', name='Continue creation')).to_be_disabled()
+            expect(page.locator('#setup-panel [data-job=create]')).to_be_disabled()
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
             page.screenshot(path=str(tmp_path / 'setup-missing-mobile.png'))
             with page.expect_navigation(timeout=60000):
-                page.get_by_role('button', name='Check again', exact=True).click()
-            expect(page.get_by_role('button', name='Continue creation')).to_be_disabled()
+                page.locator('#next-action').click()
+            expect(page.locator('#setup-panel [data-job=create]')).to_be_disabled()
             monkeypatch.delenv('RESHOOT_CHROME')
             with page.expect_navigation(timeout=60000):
-                page.get_by_role('button', name='Check again', exact=True).click()
-            expect(page.get_by_role('button', name='Continue creation')).to_be_enabled()
+                page.locator('#next-action').click()
+            expect(page.locator('#setup-panel [data-job=create]')).to_be_enabled()
             with page.expect_navigation(timeout=120000):
-                page.get_by_role('button', name='Continue creation').click()
+                page.locator('#next-action').click()
             expect(page.locator('#setup-panel')).to_have_count(0)
             assert create.load(tmp_path)['stage'] == 'done'
             root, report = review.read(tmp_path / 'latest')

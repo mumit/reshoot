@@ -1728,8 +1728,10 @@ SCRIPT = '''(() => {
       [...document.querySelectorAll('#to-accept fieldset')].some(field => !field.querySelector('input:checked'));
     const next = !drafts && !external ? journeyState.action : null;
     const primary = document.getElementById('next-action');
-    primary.textContent = (next || journeyState.action).label; primary.disabled = !next?.enabled;
-    primary.title = next?.reason || journeyState.update_detail || '';
+    if (document.body.dataset.jobRunning !== '1') {
+      primary.textContent = (next || journeyState.action).label; primary.disabled = !next?.enabled;
+      primary.title = next?.reason || (next?.kind === 'update' ? journeyState.update_detail : '') || '';
+    }
     document.querySelectorAll('[data-job]').forEach(button => {
       button.classList.remove('primary');
       const action = journeyState.actions[button.dataset.job];
@@ -1741,6 +1743,7 @@ SCRIPT = '''(() => {
   };
   document.getElementById('next-action').onclick = () => {
     const kind = journeyState.action.kind;
+    if (document.body.dataset.jobRunning === '1') { document.getElementById('cancel').click(); return; }
     if (kind === 'cancel') { document.getElementById('cancel').click(); return; }
     const panels = {review:'review-panel', download:'download-panel', setup:'setup-panel', session:'session-recovery', repair:'preview-panel'};
     const button = document.querySelector(`[data-job="${kind}"]`);
@@ -2217,6 +2220,11 @@ SCRIPT = '''(() => {
     if (!job.kind) { if (document.body.dataset.jobRunning === '1') location.reload(); return; }  // a restarted studio
     activeJob = job.n; starting = false;
     document.body.dataset.jobRunning = job.running ? '1' : '';
+    if (job.running) {
+      const primary = document.getElementById('next-action');
+      primary.textContent = job.state === 'cancelling' ? 'Cancelling update' : job.cancelable ? 'Cancel update' : 'Saving result';
+      primary.disabled = !job.cancelable || job.state === 'cancelling'; primary.title = '';
+    }
     box.hidden = false; log.textContent = job.lines.join('\\n'); log.scrollTop = log.scrollHeight;
     document.getElementById('cancel').hidden = !job.running || !job.cancelable;
     document.getElementById('cancel').disabled = job.state === 'cancelling';

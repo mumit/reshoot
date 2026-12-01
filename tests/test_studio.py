@@ -399,7 +399,8 @@ def test_a_first_preview_that_stopped_on_a_wrong_check_can_be_fixed_in_the_studi
             page.wait_for_function('!document.querySelector("[data-remove-check]")')
             again = 'Continue creation' if creating else 'Update preview'
             assert again in page.locator('.failure').inner_text()
-            assert page.get_by_role('button', name=again, exact=True).is_enabled()
+            assert page.locator('#next-action').inner_text() == again
+            assert page.locator('#next-action').is_enabled()
             browser.close()
     finally:
         httpd.shutdown()
@@ -442,7 +443,7 @@ def test_correct_a_first_check_then_refine_resume_and_review_the_same_final(tmp_
                 form.get_by_role('button', name='Save expected result').click()
             expect(page.locator('.failure')).to_contain_text('Continue creation')
             with page.expect_navigation(timeout=120000):
-                page.get_by_role('button', name='Continue creation', exact=True).click()
+                page.locator('#next-action').click()
             expect(page.locator('.failure')).to_have_count(0)
             first = review.read(tmp_path / 'latest')
             assert first[1]['expectations_count'] == 3 and first[1]['expectations_status'] == 'passed'

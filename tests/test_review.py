@@ -369,7 +369,7 @@ def test_accept_writes_a_record_that_later_runs_compare_against(tmp_path):
     out = tmp_path / 'summary.md'
     review.compare(SimpleNamespace(previous=str(record), current=str(newer), out=str(tmp_path / 'c.json'), markdown=str(out)))
     text = out.read_text()
-    assert '| Search | same | 0 | same | same |' in text and 'Result checks: 1 of 1 passed' in text
+    assert '| Search | unavailable | 0 | same | unavailable |' in text and 'Result checks: 1 of 1 passed' in text
 
 
 def test_export_replaces_media_and_writes_records_only_over_records(tmp_path):

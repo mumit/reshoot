@@ -46,10 +46,11 @@ def run(output, demotale=None):
     if demotale:
         contender=Path(demotale).resolve()
         home=output / 'demotale';(home / 'demo').mkdir(parents=True)
+        (home / 'package.json').write_text(json.dumps({'private': True, 'type': 'module'}))
         (home / 'node_modules').symlink_to(contender / 'node_modules',target_is_directory=True)
         entry=(contender / 'dist/index.js').as_posix()
         (home / 'demotale.config.ts').write_text("import { defineConfig } from '"+entry+"';\nexport default defineConfig({baseUrl:"+json.dumps(app_url)+",scenarios:'./demo',output:'./output',viewport:{width:1280,height:720},slowMo:0,timeout:30000,webServer:{command:"+json.dumps(shlex.join([sys.executable,'-m','http.server',port,'--bind','127.0.0.1','--directory',str(demo)]))+",url:"+json.dumps(app_url)+",reuseExistingServer:false},video:{formats:['mp4','gif'],gifWidth:640,gifFps:8},captions:{vtt:true,transcript:true}});\n")
-        (home / 'playwright.config.ts').write_text("import { definePlaywrightConfig } from '"+entry+"';import config from './demotale.config';export default definePlaywrightConfig(config);\n")
+        (home / 'playwright.config.ts').write_text("import { definePlaywrightConfig } from '"+entry+"';import config from './demotale.config.ts';export default definePlaywrightConfig(config);\n")
         scenario="import {test,expect} from '"+entry+"';\ntest('Synthetic notes',async({page,demo})=>{await page.goto('/');await demo.step('Save a synthetic note',async()=>{await demo.type(page.getByPlaceholder('Write a note'),'Pick up the bikes');await page.getByPlaceholder('Write a note').press('Enter');await expect(page.locator('#list')).toContainText('Pick up the bikes');});await demo.step('Find the matching note',async()=>{await demo.type(page.getByPlaceholder('Search notes'),'bike');await expect(page.locator('#list li')).toHaveCount(1);await expect(page.locator('#list li')).toContainText('Pick up the bikes');});});\n"
         (home / 'demo/notes.demo.ts').write_text(scenario)
         results['methods']['demotale']={'revision':subprocess.check_output(['git','-C',str(contender),'rev-parse','HEAD'],text=True).strip(),'workflow':'native check, then record with configured MP4/GIF on the baseline; source repair is explicit'}

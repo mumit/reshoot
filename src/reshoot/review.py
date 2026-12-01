@@ -562,7 +562,7 @@ def summary(result, report, root):
     for row in result['beats']:
         counts[row['change']] = counts.get(row['change'], 0) + 1
     def yes(value):
-        return '' if value is None else 'changed' if value else 'same'
+        return 'unavailable' if value is None else 'changed' if value else 'same'
     status, count = report.get('expectations_status', 'unverified'), report.get('expectations_count', 0)
     checks = f'{count} of {count} passed' if status == 'passed' and count else status
     found = findings(flags)

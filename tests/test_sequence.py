@@ -189,6 +189,7 @@ def test_studio_trims_repeats_reorders_and_undoes_without_changing_the_task(tmp_
             page.click('#video-tab')
             form = page.locator('.sequence-part[data-part="0"] .range-form')
             form.locator('[name=start]').select_option('search')
+            if not page.locator('.recording-options').evaluate('element => element.open'): page.locator('.recording-options > summary').click()
             page.click('[data-job=update]')
             page.wait_for_function("document.getElementById('save-error').textContent.includes('unsaved')")
             assert edit.read_bytes() == original_edit
@@ -221,6 +222,7 @@ def test_studio_trims_repeats_reorders_and_undoes_without_changing_the_task(tmp_
             assert [part['start'] for part in tomllib.loads(edit.read_text())['part']] == ['search', 'intro', 'search']
             assert page.locator('[data-part-play]:enabled').count() == 0
             with page.expect_navigation(timeout=120000):
+                if not page.locator('.recording-options').evaluate('element => element.open'): page.locator('.recording-options > summary').click()
                 page.click('[data-job=update]')
             assert 'a re-cut of' in page.locator('.status').inner_text()
             assert page.locator('[data-part-play]:enabled').count() == 3

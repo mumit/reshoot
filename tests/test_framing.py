@@ -227,6 +227,7 @@ def test_studio_destination_crop_undo_inspection_and_bound_measurements(tmp_path
             before = edit.read_bytes()
             form = page.locator('.export-framing[data-export="1"]')
             form.locator('[name=fit]').select_option('crop')
+            if not page.locator('.recording-options').evaluate('element => element.open'): page.locator('.recording-options > summary').click()
             page.click('[data-job=update]')
             page.wait_for_function("document.getElementById('save-error').textContent.includes('unsaved')")
             assert edit.read_bytes() == before
@@ -248,6 +249,7 @@ def test_studio_destination_crop_undo_inspection_and_bound_measurements(tmp_path
             with page.expect_navigation():
                 page.click('[data-history=redo]')
             with page.expect_navigation(timeout=120000):
+                if not page.locator('.recording-options').evaluate('element => element.open'): page.locator('.recording-options > summary').click()
                 page.click('[data-job=update]')
             assert page.locator('#video').get_attribute('src').endswith('/takes/demo-final.mp4')
             assert page.locator('.shape').first.locator('a').get_attribute('href').endswith('/takes/demo-final.mp4')
@@ -271,6 +273,7 @@ def test_studio_destination_crop_undo_inspection_and_bound_measurements(tmp_path
             with page.expect_navigation():
                 page.click('[data-history=redo]')
             with page.expect_navigation(timeout=120000):
+                if not page.locator('.recording-options').evaluate('element => element.open'): page.locator('.recording-options > summary').click()
                 page.click('[data-job=update]')
             assert 'a re-cut of' not in page.locator('.status').inner_text()
             rerecorded, rerecorded_report = review.read(tmp_path / 'latest')

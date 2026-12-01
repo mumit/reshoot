@@ -220,6 +220,7 @@ def test_replay_record_review_undo_then_verify_the_complete_task(tmp_path, monke
                 page.locator('[data-history=redo]').click()
             assert path.read_bytes() == changed
             with page.expect_navigation(timeout=120000):
+                if not page.locator('.recording-options').evaluate('element => element.open'): page.locator('.recording-options > summary').click()
                 page.locator('[data-job=update]').click()
             assert page.locator('#video').get_attribute('src') != video
             page.set_viewport_size({'width':390, 'height':844})

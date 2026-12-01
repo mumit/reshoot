@@ -354,6 +354,7 @@ def test_studio_repairs_undoes_and_verifies_the_same_task(tmp_path):
                     page.click('[data-history=redo]')
                 assert page.locator('[data-repair]').count() == 0
                 with page.expect_navigation(timeout=120000):
+                    if not page.locator('.recording-options').evaluate('element => element.open'): page.locator('.recording-options > summary').click()
                     page.click('[data-job=update]')
                 assert page.locator('.failure').count() == 0
                 assert '3 of 3 result checks passed' in page.locator('.status').inner_text()

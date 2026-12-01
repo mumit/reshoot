@@ -228,7 +228,7 @@ def test_creation_journey_shows_saved_state_navigates_and_downloads_bound_export
             page.on('pageerror', lambda error: errors.append(str(error)))
             page.goto(url)
             assert page.locator('#journey').get_attribute('data-phase') == 'preview'
-            assert page.locator('[data-job=run]').evaluate('el => el.classList.contains("primary")')
+            assert page.locator('#next-action').inner_text() == 'Make final'
             assert page.locator('#story-panel').is_visible() and page.locator('#look-panel').is_hidden()
             page.locator('.section-nav [data-jump=look-panel]').click()
             assert page.locator('.styling').evaluate('el => el.open')
@@ -262,6 +262,7 @@ def test_creation_journey_shows_saved_state_navigates_and_downloads_bound_export
                 manifest = json.loads(archive.read('manifest.json'))
                 assert manifest['run_id'] == baseline_report['id'] and manifest['review_status'] == 'pending'
             with page.expect_navigation(timeout=120000):
+                if not page.locator('.recording-options').evaluate('element => element.open'): page.locator('.recording-options > summary').click()
                 page.click('[data-job=update]')
             current, current_report = review.read(tmp_path / 'latest')
             assert current_report['recut_from'] == baseline.name and digest(current / 'takes/demo.clean.mp4') == clean

@@ -1437,7 +1437,7 @@ def page(data, accept, seen=0):
 <button type="button" id="next-action" class="primary"{'' if state['action']['enabled'] else ' disabled'}>{e(state['action']['label'])}</button>
 <details class="recording-options"><summary>Recording options</summary>
 <button type="button" data-job="update"{'' if state['actions']['update']['enabled'] else ' disabled'} title="{e(state['actions']['update']['reason'])}">Update preview</button>
-<button type="button" data-job="run"{'' if state['actions']['run']['enabled'] else ' disabled'} title="{e(state['actions']['run']['reason'])}">Make final</button>
+<button type="button" data-job="run"{'' if state['actions']['run']['enabled'] else ' disabled'} title="{e(state['actions']['run']['reason'] or 'Record the full-size video for review')}" data-hint="Record the full-size video for review">Make final</button>
 <button type="button" data-job="preview" title="Record the whole task again">Record app again</button>
 <p class="hint">{e(state['update_detail'])}</p></details>
 </fieldset><nav class="section-nav" aria-label="Studio sections">{navigation}</nav></header>

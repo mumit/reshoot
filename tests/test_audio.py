@@ -170,6 +170,7 @@ def test_studio_narration_audition_capture_and_mix_recut(tmp_path):
             page.locator('[data-select-step=search]').click()
             search.locator('.narration summary').click()
             search.locator('textarea').fill('Find the matching note.')
+            if not page.locator('.recording-options').evaluate('element => element.open'): page.locator('.recording-options > summary').click()
             page.click('[data-job=update]')
             assert 'unsaved' in page.locator('#save-error').inner_text()
             with page.expect_navigation():
@@ -190,6 +191,7 @@ def test_studio_narration_audition_capture_and_mix_recut(tmp_path):
             assert page.request.get(url + audition_url).status == 200
             assert page.request.get(url + 'auditions/../../reshoot.toml').status == 404
             with page.expect_navigation(timeout=120000):
+                if not page.locator('.recording-options').evaluate('element => element.open'): page.locator('.recording-options > summary').click()
                 page.click('[data-job=update]')
             narrated, narrated_report = review.read(tmp_path / 'latest')
             assert 'recut_from' not in narrated_report and narrated_report['expectations_count'] == 3
@@ -209,6 +211,7 @@ def test_studio_narration_audition_capture_and_mix_recut(tmp_path):
                 mix.locator('[type=submit]').click()
             assert tomllib.loads(edit.read_text())['audio'] == {'voice_volume': .5, 'music_volume': .1, 'duck': False}
             with page.expect_navigation(timeout=120000):
+                if not page.locator('.recording-options').evaluate('element => element.open'): page.locator('.recording-options > summary').click()
                 page.click('[data-job=update]')
             mixed, mixed_report = review.read(tmp_path / 'latest')
             assert mixed_report['recut_from'] == narrated.name and mixed_report['expectations_count'] == 3

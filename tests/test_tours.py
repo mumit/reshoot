@@ -196,6 +196,7 @@ def test_studio_builds_edits_and_recuts_checked_tour(tmp_path):
             page.click('#video-tab')
             page.locator('.tour-controls > summary').click()
             page.locator('#tour-create [name=title]').fill(SPEC['title'])
+            if not page.locator('.recording-options').evaluate('element => element.open'): page.locator('.recording-options > summary').click()
             page.click('[data-job=update]')
             assert 'unsaved' in page.locator('#save-error').inner_text()
             with page.expect_navigation():
@@ -214,6 +215,7 @@ def test_studio_builds_edits_and_recuts_checked_tour(tmp_path):
                 first.locator('[type=submit]').click()
             assert 'hotspot' in config.read(path)[0]['tour']['step'][0]
             with page.expect_navigation(timeout=120000):
+                if not page.locator('.recording-options').evaluate('element => element.open'): page.locator('.recording-options > summary').click()
                 page.click('[data-job=update]')
             current, report = review.read(tmp_path / 'latest')
             assert report['recut_from'] == baseline.name and report['expectations_count'] == 3

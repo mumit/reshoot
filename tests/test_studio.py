@@ -257,6 +257,7 @@ def test_the_studio_edits_a_caption_and_recuts_the_run(tmp_path):
             page.locator('.look input[name=background]').press('Tab')
             page.wait_for_function("document.getElementById('toast').textContent.includes('colour')")
             assert 'blue' not in board.read_text()
+            if not page.locator('.recording-options').evaluate('element => element.open'): page.locator('.recording-options > summary').click()
             page.click('[data-job=update]')
             page.wait_for_function("document.getElementById('save-error').textContent.includes('unsaved')")
             page.locator('.look input[name=background]').fill('#1d4ed8')
@@ -288,6 +289,7 @@ def test_the_studio_edits_a_caption_and_recuts_the_run(tmp_path):
             page.check('.cut [name=frame]')
             page.wait_for_function("document.querySelector('.cut .pending').hidden === false")
             with page.expect_navigation(timeout=120000):
+                if not page.locator('.recording-options').evaluate('element => element.open'): page.locator('.recording-options > summary').click()
                 page.click('[data-job=update]')
             assert 'a re-cut of' in page.locator('.status').inner_text()
             assert page.locator('.beat[data-beat=search] .pending').is_hidden()
@@ -299,6 +301,7 @@ def test_the_studio_edits_a_caption_and_recuts_the_run(tmp_path):
             hold.press('Tab')
             page.wait_for_function("!document.querySelector('[data-unsaved]')")
             with page.expect_navigation(timeout=120000):
+                if not page.locator('.recording-options').evaluate('element => element.open'): page.locator('.recording-options > summary').click()
                 page.click('[data-job=update]')
             assert 'a re-cut of' not in page.locator('.status').inner_text()  # timing replays the app
             # A beat whose hold changed is recorded again from that beat, and its take shown on the page
@@ -313,6 +316,7 @@ def test_the_studio_edits_a_caption_and_recuts_the_run(tmp_path):
             assert 'Recording from search worked' in page.locator('#job-title').inner_text()
             assert 'a re-cut of' not in page.locator('.status').inner_text()  # still the run, not the partial take
             previous = page.locator('.status').inner_text()
+            if not page.locator('.recording-options').evaluate('element => element.open'): page.locator('.recording-options > summary').click()
             page.click('[data-job=update]')
             page.wait_for_selector('#cancel:visible')
             page.click('#cancel')
@@ -452,6 +456,7 @@ def test_correct_a_first_check_then_refine_resume_and_review_the_same_final(tmp_
             assert 'existing recording' in page.locator('#journey-plan').inner_text()
             assert not page.locator('.more-tools').evaluate('el => el.open')
             with page.expect_navigation(timeout=120000):
+                if not page.locator('.recording-options').evaluate('element => element.open'): page.locator('.recording-options > summary').click()
                 page.locator('[data-job=update]').click()
             recut = review.read(tmp_path / 'latest')
             assert recut[1]['recut_from'] == first[1]['id'] and digest(recut[0] / 'takes/demo.clean.mp4') == clean_hash
@@ -462,6 +467,7 @@ def test_correct_a_first_check_then_refine_resume_and_review_the_same_final(tmp_
             expect(page.locator('#session-recovery')).to_have_count(0)
             expect(page.locator('[data-history=undo]')).to_be_enabled()
             with page.expect_navigation(timeout=120000):
+                if not page.locator('.recording-options').evaluate('element => element.open'): page.locator('.recording-options > summary').click()
                 page.locator('[data-job=run]').click()
             final = review.read(tmp_path / 'latest')
             assert final[1]['mode'] == 'final' and page.locator('body').get_attribute('data-run') == final[1]['id']

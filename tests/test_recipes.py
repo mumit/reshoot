@@ -204,6 +204,7 @@ def test_create_with_recipe_then_apply_undo_and_record_another_in_the_studio(tmp
             with page.expect_navigation():
                 page.locator('[data-history=redo]').click()
             with page.expect_navigation(timeout=120000):
+                if not page.locator('.recording-options').evaluate('element => element.open'): page.locator('.recording-options > summary').click()
                 page.locator('[data-job=update]').click()
             second = review.read(tmp_path / 'latest')
             assert second[1]['id'] != first[1]['id'] and second[1]['expectations_count'] == 3

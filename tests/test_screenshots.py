@@ -195,6 +195,7 @@ def test_studio_selects_checked_docs_frame_and_recuts_with_scan_and_review(tmp_p
             assert form.locator('[name=name]').input_value() == 'search-result'
             form.locator('[name=alt]').fill('Search shows the saved bike note')
             form.locator('[name=width]').fill('640')
+            if not page.locator('.recording-options').evaluate('element => element.open'): page.locator('.recording-options > summary').click()
             page.click('[data-job=update]')
             assert 'unsaved' in page.locator('#save-error').inner_text()
             with page.expect_navigation():
@@ -206,6 +207,7 @@ def test_studio_selects_checked_docs_frame_and_recuts_with_scan_and_review(tmp_p
             with page.expect_navigation():
                 page.click('[data-history=redo]')
             with page.expect_navigation(timeout=120000):
+                if not page.locator('.recording-options').evaluate('element => element.open'): page.locator('.recording-options > summary').click()
                 page.click('[data-job=update]')
             current, current_report = review.read(tmp_path / 'latest')
             assert current_report['recut_from'] == baseline.name and current_report['expectations_count'] == 3
@@ -240,6 +242,7 @@ def test_studio_selects_checked_docs_frame_and_recuts_with_scan_and_review(tmp_p
             with page.expect_navigation():
                 existing.locator('[type=submit]').click()
             with page.expect_navigation(timeout=120000):
+                if not page.locator('.recording-options').evaluate('element => element.open'): page.locator('.recording-options > summary').click()
                 page.click('[data-job=update]')
             cropped, cropped_report = review.read(tmp_path / 'latest')
             cropped_row = screenshots.listing(cropped, cropped_report)[0]

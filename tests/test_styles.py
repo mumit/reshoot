@@ -215,6 +215,7 @@ def test_studio_styles_save_import_undo_and_recut_the_verified_recording(tmp_pat
             page.locator('.cut [name=frame_background]').press('Tab')
             page.wait_for_function("!document.querySelector('[data-unsaved]')")
             with page.expect_navigation(timeout=120000):
+                if not page.locator('.recording-options').evaluate('element => element.open'): page.locator('.recording-options > summary').click()
                 page.click('[data-job=update]')
             assert 'a re-cut of' in page.locator('.status').inner_text()
             assert page.locator('#video').get_attribute('poster').endswith('/takes/demo-final.poster.png')

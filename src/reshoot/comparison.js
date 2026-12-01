@@ -49,8 +49,8 @@
         const flags = [];
         if (row.change === 'added') flags.push('Added step');
         if (row.change === 'removed') flags.push('Removed step');
-        if (row.frame_changed === true) flags.push('Looks different');
-        if (row.frame_changed === false) flags.push('Looks the same');
+        if (row.frame_changed === true) flags.push('Frame file changed');
+        if (row.frame_changed === false) flags.push('Same frame file');
         if (row.actions_changed) flags.push('Actions changed');
         if (row.presentation_changed) flags.push('Presentation changed');
         if (row.purpose_changed) flags.push('Intended result changed');

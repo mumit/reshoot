@@ -188,6 +188,14 @@ def task(root):
 
 
 def export(a):
+    from reshoot.review import read
+    from reshoot.storage import run_lock
+    root, _ = read(a.run_path)
+    with run_lock(root):
+        return _export(a)
+
+
+def _export(a):
     from reshoot.review import read, record, replaceable_record
     root, report = read(a.run_path)
     # Exported files and records become what others watch and what CI compares with, so they come from a recording of
@@ -212,7 +220,8 @@ def export(a):
         if getattr(a, 'record', None):
             print(record(root, report, a.record))
         return 0
-    known = {item['path'] for item in report.get('files', [])}
+    hashes = {item['path']: item['sha256'] for item in report.get('files', [])}
+    known = set(hashes)
     if not set(selected) <= known:
         raise ValueError('export names an artifact not recorded in this run')
     destination = Path(a.directory).resolve()
@@ -237,6 +246,9 @@ def export(a):
     try:
         for source, temporary in zip(selected, staged):
             shutil.copyfile(root / source, temporary)
+            from reshoot.artifacts import digest
+            if digest(temporary) != hashes[source]:
+                raise ValueError('An export changed during copying. Reload the run before exporting.')
     except BaseException:
         for temporary in staged:
             temporary.unlink(missing_ok=True)
@@ -246,6 +258,8 @@ def export(a):
         print(shown(target))
     if getattr(a, 'record', None):
         print(record(root, report, a.record, shared=selected))
+    from reshoot.storage import reference
+    reference(root, {'kind': 'local-export', 'output': str(destination), 'run_ids': [report['id']]})
     print('Copied locally; nothing is published.')
     if getattr(a, 'markdown', None):
         from reshoot.review import shared

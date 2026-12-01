@@ -383,3 +383,15 @@ def test_export_requires_explicit_files_and_preserves_existing(tmp_path):
     assert project.export(args) == 0
     with pytest.raises(ValueError, match='overwrite'):
         project.export(args)
+
+
+def test_optional_repository_metadata_never_blocks_recording(monkeypatch):
+    import shutil, subprocess
+    from reshoot.run import repository_inputs
+    monkeypatch.setattr(shutil, 'which', lambda _: None)
+    assert repository_inputs('.') == {'repository_metadata': 'not_collected'}
+    monkeypatch.setattr(shutil, 'which', lambda _: '/synthetic/git')
+    monkeypatch.delenv('RESHOOT_NO_GIT', raising=False)
+    def timeout(*args, **kwargs): raise subprocess.TimeoutExpired('git', 10)
+    monkeypatch.setattr(subprocess, 'run', timeout)
+    assert repository_inputs('.') == {'repository_metadata': 'unavailable'}

@@ -462,6 +462,12 @@ def accepted(root, report, choices, export=None):
 
 
 def record(root, report, target, shared=()):
+    from reshoot.storage import run_lock
+    with run_lock(root):
+        return _record(root, report, target, shared)
+
+
+def _record(root, report, target, shared=()):
     """Write a run's small record: its report, beat results and evidence frames, without the media. Committed beside
     the demo source, it lets a fresh checkout, such as CI, compare a new run with this one. For the files in shared,
     which are being copied out with it, it also keeps the first frame of each finding in them, as findings/F1.jpg,
@@ -495,6 +501,8 @@ def record(root, report, target, shared=()):
     (staging / 'run.json').write_text(json.dumps({**report, 'files': keep, 'record': True, **merge}, indent=2))
     shutil.rmtree(target, ignore_errors=True)
     staging.rename(target)
+    from reshoot.storage import reference
+    reference(root, {'kind': 'run-record', 'output': str(target), 'run_ids': [report['id']]})
     return target
 
 
@@ -509,6 +517,12 @@ def replaceable_record(target):
 
 
 def decide(root, report, choices, status):
+    from reshoot.storage import run_lock
+    with run_lock(root):
+        return _decide(root, report, choices, status)
+
+
+def _decide(root, report, choices, status):
     from datetime import datetime, timezone
     decisions = {'schema_version': 1, 'run_id': report['id'], 'binding': binding(root, report),
                  'decisions': dict(sorted(choices.items())), 'recorded_by': 'reshoot accept',

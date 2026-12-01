@@ -30,6 +30,17 @@ def lock(project, exclusive=False):
         yield
 
 
+
+@contextlib.contextmanager
+def run_lock(root):
+    root = Path(root).resolve()
+    if root.parent.name == 'runs':
+        with lock(root.parent.parent.parent):
+            if not root.is_dir(): raise ValueError('This recording was removed. Choose a retained run.')
+            yield
+    else:
+        yield
+
 def recording(function):
     @functools.wraps(function)
     def guarded(args):

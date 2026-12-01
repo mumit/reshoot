@@ -255,6 +255,24 @@ def execute(cmd, timeout, cwd=None, extra=None, out=None):
         stop_app(proc, leftovers=False)
 
 
+def repository_inputs(root):
+    import hashlib, shutil
+    git = shutil.which('git')
+    if os.environ.get('RESHOOT_NO_GIT') or not git:
+        return {'repository_metadata': 'not_collected'}
+    try:
+        revision = subprocess.run([git, '-C', str(root), 'rev-parse', 'HEAD'], capture_output=True, text=True, timeout=10)
+        if revision.returncode: return {'repository_metadata': 'not_a_repository'}
+        dirty = subprocess.run([git, '-C', str(root), 'status', '--porcelain'], capture_output=True, timeout=10)
+        diff = subprocess.run([git, '-C', str(root), 'diff', 'HEAD', '--binary'], capture_output=True, timeout=10)
+        if dirty.returncode or diff.returncode: return {'repository_metadata': 'unavailable'}
+        return {'repository_metadata': 'collected', 'commit': revision.stdout.strip(), 'dirty': bool(dirty.stdout),
+                'dirty_index_sha256': hashlib.sha256(dirty.stdout).hexdigest(),
+                'tracked_diff_sha256': hashlib.sha256(diff.stdout).hexdigest()}
+    except (OSError, subprocess.TimeoutExpired):
+        return {'repository_metadata': 'unavailable'}
+
+
 from reshoot.storage import recording
 
 
@@ -341,13 +359,7 @@ def main(a):
         if edit_path and Path(edit_path).is_file():
             report['inputs']['edit_sha256'] = digest(edit_path)
     root = shoot.get('_root', str(Path.cwd()))
-    if not os.environ.get('RESHOOT_NO_GIT'):
-        revision = subprocess.run(['git', '-C', root, 'rev-parse', 'HEAD'], capture_output=True, text=True)
-        if revision.returncode == 0:
-            dirty = subprocess.run(['git', '-C', root, 'status', '--porcelain'], capture_output=True).stdout
-            tracked_diff = subprocess.run(['git', '-C', root, 'diff', 'HEAD', '--binary'], capture_output=True).stdout
-            report['inputs']['tracked_diff_sha256'] = __import__('hashlib').sha256(tracked_diff).hexdigest()
-            report['inputs'].update(commit=revision.stdout.strip(), dirty=bool(dirty), dirty_index_sha256=__import__('hashlib').sha256(dirty).hexdigest())
+    report['inputs'].update(repository_inputs(root))
     app, t0, failure, interrupted = None, time.monotonic(), None, False
     timeout = shoot.get('timeout', 600)
     report.update(id=shoot.get('_run_id') or __import__('uuid').uuid4().hex, exports=shoot.get('_exports', {}),

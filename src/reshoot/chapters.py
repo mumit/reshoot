@@ -38,7 +38,7 @@ def build(run_path, destination, selected=None):
         text = '\n'.join(value for value in (caption.get('text'), caption.get('sub'), voice) if value)
         for start, end in ranges:
             rows.append({'beat': key, 'title': beat['purpose'], 'start': start, 'end': end,
-                         'text': text, 'frame': beat['frame']['path'], 'checks': beat['frame']['checks']})
+                         'text': text, 'frame': beat['frame']['path'], 'source_frame_sha256': beat['frame']['sha256'], 'checks': beat['frame']['checks']})
     rows.sort(key=lambda row: row['start'])
     if not rows: raise ValueError('No checked result frames appear in that export.')
     destination = Path(destination).resolve()
@@ -53,6 +53,7 @@ def build(run_path, destination, selected=None):
         articles = []
         for index, row in enumerate(rows):
             image = f'result-{index + 1}.png'; shutil.copyfile(root / row['frame'], stage / image)
+            row['image'] = image
             articles.append(f'<article data-search="{e(row["title"] + " " + row["text"])}"><h2><button data-start="{row["start"]}">{e(row["title"])}</button></h2><p>{e(row["text"])}</p><img src="{image}" alt="{e(row["title"])}" loading="lazy"><p>{row["checks"]} result checks passed at this captured frame.</p></article>')
         document = '''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Demo chapters</title>
 <style>body{font:16px/1.5 system-ui;margin:24px auto;padding:0 16px;max-width:1000px}video,img{max-width:100%;height:auto}video{width:100%}input,button{font:inherit;padding:8px}article{border-top:1px solid #aaa;margin-top:24px}p{white-space:pre-wrap;overflow-wrap:anywhere}button{max-width:100%;text-align:left}article[hidden]{display:none}</style>

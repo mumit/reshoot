@@ -24,7 +24,8 @@ def build(previous, current, beat, destination, seconds=None):
         if len(video['beats'][beat]) != 1: raise ValueError('Choose a step that appears once in the export.')
         start, end = video['beats'][beat][0]
         sides.append({'run_id': report['id'], 'binding': review.binding(root, report), 'video': video['name'],
-                      'sha256': video['sha256'], 'start': start, 'end': end})
+                      'sha256': video['sha256'], 'frame_sha256': evidence[beat]['frame']['sha256'],
+                      'checks': evidence[beat]['frame']['checks'], 'start': start, 'end': end})
     duration = max(side['end'] - side['start'] for side in sides) if seconds is None else seconds
     if not isinstance(duration, (int, float)) or not math.isfinite(duration) or not 0 < duration <= 30:
         raise ValueError('A release clip is at most 30 seconds. Set --seconds explicitly for a longer source step.')

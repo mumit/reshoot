@@ -87,3 +87,21 @@ def test_offline_chapters_search_and_seek_without_network_or_page_errors(tmp_pat
         page.screenshot(path=str(tmp_path / 'chapters-mobile.png'))
         assert not errors and not remote
         browser.close()
+
+
+def test_standard_local_export_registers_a_source_and_detects_copy_changes(tmp_path, monkeypatch):
+    from reshoot import project
+    old = output_run(tmp_path, 1, 'blue')
+    args = SimpleNamespace(run_path=str(old[0]), directory=str(tmp_path / 'copied'), file=None, record=None, replace=False)
+    assert project.export(args) == 0
+    recording(tmp_path, 2)
+    assert not storage.inspect(tmp_path, keep=1)['candidates']
+    args.directory = str(tmp_path / 'changed-copy')
+    original = project.shutil.copyfile
+    def changed(source, target):
+        original(source, target)
+        Path(target).write_bytes(b'Different synthetic bytes during copy')
+    monkeypatch.setattr(project.shutil, 'copyfile', changed)
+    with pytest.raises(ValueError, match='changed during copying'):
+        project.export(args)
+    assert not list((tmp_path / 'changed-copy').iterdir())

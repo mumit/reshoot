@@ -47,7 +47,8 @@ def visual(previous, current):
     with Image.open(previous) as old, Image.open(current) as new:
         if old.size != new.size:
             return {'comparable': False, 'reason': 'The recording views have different dimensions.'}
-        size = (min(320, old.width), max(1, round(old.height * min(320, old.width) / old.width)))
+        scale = min(1, 320 / old.width, 320 / old.height)
+        size = (max(1, round(old.width * scale)), max(1, round(old.height * scale)))
         difference = ImageChops.difference(old.convert('RGB').resize(size), new.convert('RGB').resize(size))
         channels = difference.tobytes()
         changed = sum(max(pixel) > 16 for pixel in zip(channels[0::3], channels[1::3], channels[2::3])) / (size[0] * size[1])

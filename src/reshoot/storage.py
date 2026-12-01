@@ -33,6 +33,7 @@ def lock(project, exclusive=False):
 def recording(function):
     @functools.wraps(function)
     def guarded(args):
+        if not Path(args.config).exists(): return function(args)
         with lock(args.config): return function(args)
     return guarded
 

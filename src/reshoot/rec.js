@@ -6,11 +6,11 @@
   // Pause lasts until Resume, even when restoring the app loads another page, which runs this script again.
   const remembered = () => { try { return sessionStorage.getItem('__reshootRecPaused') === '1'; } catch { return false; } };
   const remember = value => { try { sessionStorage.setItem('__reshootRecPaused', value ? '1' : ''); } catch {} };
-  let pendingUpload = Promise.resolve();
+  let delivery = Promise.resolve();
   let paused = remembered(), picking = null, toolbarHost = null, toolbarRoot = null;
   const own = ev => toolbarHost && ev.composedPath().includes(toolbarHost);
   const ignore = ev => own(ev) || paused || picking;
-  const report = ev => { try { window.__reshootRec(JSON.stringify(ev)); } catch {} };
+  const report = ev => { delivery = delivery.then(async () => window.__reshootRec(JSON.stringify(await ev))).catch(() => {}); };
   // Each action first closes what the last one changed, so that report comes before the new action.
   const send = ev => { if (ev.kind !== "changed") watch(ev); report(ev); };
   const css = s => (window.CSS && CSS.escape ? CSS.escape(s) : s.replace(/[^\w-]/g, "\\$&"));
@@ -93,7 +93,7 @@
       return;
     }
     flush();
-    if (!["click", "type", "key", "select"].includes(ev.kind)) return;
+    if (!["click", "type", "key", "select", "upload", "hover"].includes(ev.kind)) return;
     watching = { kind: ev.kind, where: JSON.stringify(ev.where), href: location.href, before: snapshot() };
     timer = setTimeout(flush, 1000);
   }
@@ -129,7 +129,7 @@
     if (changes.length) report({ kind: "changed", changes });
   }
   addEventListener("pagehide", flush);
-  window.__reshootFlush = flush;  // for the end of a session that is driven, not closed by hand
+  window.__reshootFlush = () => { flush(); return delivery; };  // for the end of a session that is driven, not closed by hand
 
   // Clicks on what's really clickable, not the span inside the button.
   const target = e => e.closest("a, button, input, textarea, select, label, summary, [role=button], [role=tab], [onclick], [contenteditable=true]") || e;
@@ -173,10 +173,11 @@
       if (files.length !== 1 || files[0].size > 20 * 1024 * 1024 || !window.crypto?.subtle) {
         send({kind:'unsupported-upload', message:'Show one synthetic demo file under 20 MB on a secure page. Keep the same file in demo-files/ beside the storyboard.'}); return;
       }
-      pendingUpload = pendingUpload.then(async () => {
+      watch({kind:'upload', where});
+      report((async () => {
         const file = files[0], hash = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
-        send({kind:'upload', where, fallbacks, name:file.name, sha256:[...new Uint8Array(hash)].map(n => n.toString(16).padStart(2,'0')).join('')});
-      }).catch(() => send({kind:'unsupported-upload', message:'The demo file could not be checked. Keep this draft and demonstrate the upload again.'}));
+        return {kind:'upload', where, fallbacks, name:file.name, sha256:[...new Uint8Array(hash)].map(n => n.toString(16).padStart(2,'0')).join('')};
+      })().catch(() => ({kind:'unsupported-upload', message:'The demo file could not be checked. Keep this draft and demonstrate the upload again.'})));
     }
   }, true);
   addEventListener("drop", ev => { if (!ignore(ev) && ev.isTrusted) send({kind: "unsupported-drop", message: 'Record a manual action for this drop, then remove recording_issue.'}); }, true);
@@ -238,7 +239,7 @@
       if (kind === 'hover') { flush(); picking = kind; status('Click the control to record a hover without activating it. Press Escape to cancel.'); }
       if (kind === 'check' || kind === 'blur') { flush(); picking = kind; status(kind === 'check' ? 'Click the result to check. Press Escape to cancel.' : 'Click what should be blurred in every take. Press Escape to cancel.'); }
       if (kind === 'undo') { flush(); report({kind: 'undo'}); status('Last recorded step removed. Restore the app state before repeating that step.'); }
-      if (kind === 'done') { flush(); pendingUpload.then(() => report({kind: 'finish'})); status('Preparing your demo…'); button.disabled = true; }
+      if (kind === 'done') { flush(); report({kind: 'finish'}); status('Preparing your demo…'); button.disabled = true; }
     });
     toolbarRoot.querySelector('form').addEventListener('submit', ev => {
       ev.preventDefault(); flush(); const form = ev.target, text = form.querySelector('input').value.trim();

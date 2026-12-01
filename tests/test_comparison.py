@@ -325,3 +325,20 @@ def test_input_categories_do_not_infer_app_changes_from_recording_view():
     old = {'inputs': {'recording_config_sha256': 'old-view', 'fixtures': [{'sha256': 'same-demo'}]}}
     new = {'inputs': {'recording_config_sha256': 'new-view', 'fixtures': [{'sha256': 'same-demo'}]}}
     assert differences.inputs(old, new) == ['Recording configuration']
+
+
+def test_cli_comparison_never_reads_unbound_frames_or_claims_legacy_definitions_match(tmp_path, monkeypatch):
+    from reshoot import differences
+    old, new = recording(tmp_path, 1), recording(tmp_path, 2)
+    external = tmp_path / 'outside.png'; Image.new('RGB', (10, 10), 'red').save(external)
+    path = old[0] / 'takes/demo.take.json'; take = json.loads(path.read_text())
+    take['beats'][0]['screenshot'] = str(external)
+    take['beats'][0].pop('definition_sha256')
+    path.write_text(json.dumps(take)); rebind(old)
+    def visual(before, after):
+        assert before is None and after.is_relative_to(new[0])
+        return None
+    monkeypatch.setattr(differences, 'visual', visual)
+    result = review.compare(SimpleNamespace(previous=old[0], current=new[0], out=str(tmp_path / 'compare.json'), markdown=None, quiet=True))
+    assert result['beats'][0]['definition_changed'] is None
+    assert result['beats'][0]['evidence_changed'] is None

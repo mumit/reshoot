@@ -242,3 +242,14 @@ def test_environment_credential_typing_stays_off_camera(tmp_path):
     path.write_text('schema_version=1\nurl="http://localhost/"\n[[beat]]\nid="login"\n[[beat.action]]\ntype="type"\ntarget={css="#password"}\ntext_env="DEMO_PASSWORD"\n')
     with pytest.raises(ValueError, match='off-camera'):
         story.load(path)
+
+
+@pytest.mark.parametrize('url, expected', [
+    ('http://EXAMPLE.test:80/path', 'http://example.test'),
+    ('https://example.test:443/path', 'https://example.test'),
+    ('https://example.test:8443/path', 'https://example.test:8443'),
+    ('http://[0:0:0:0:0:0:0:1]:80/', 'http://[::1]'),
+    ('file:///synthetic/index.html', None),
+])
+def test_authentication_uses_browser_origin_normalization(url, expected):
+    assert auth.origin_for(url) == expected

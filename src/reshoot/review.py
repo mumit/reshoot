@@ -244,10 +244,12 @@ def compare(a):
     for name in [*after, *(name for name in before if name not in after)]:
         previous, current = before.get(name), after.get(name)
         state = 'added' if previous is None else 'removed' if current is None else 'matched'
-        def frame_hash(beat):
-            shot = beat.get('screenshot') if beat else None
-            return digest(shot) if shot and Path(shot).is_file() else None
-        previous_hash, current_hash = frame_hash(previous), frame_hash(current)
+        def checked_path(beat, root, report):
+            shot = Path(beat['screenshot']).resolve() if beat and beat.get('screenshot') else None
+            named = {row['path'] for row in report.get('files', [])}
+            return shot if shot and shot.is_relative_to(root) and str(shot.relative_to(root)) in named else None
+        previous_shot, current_shot = checked_path(previous, old_root, old), checked_path(current, new_root, new)
+        previous_hash, current_hash = (digest(shot) if shot else None for shot in (previous_shot, current_shot))
         def portable(beat, base):
             if beat is None:
                 return None
@@ -260,12 +262,12 @@ def compare(a):
             return beat
         rows.append({'beat': name, 'change': state, 'previous': portable(previous, old_root), 'current': portable(current, new_root),
                      **differences.classified(previous, current),
-                     'visual': differences.visual(previous.get('screenshot') if previous else None, current.get('screenshot') if current else None),
+                     'visual': differences.visual(previous_shot, current_shot),
                      'checks_changed': check_changes(previous, current),
-                     'definition_changed': previous.get('definition_sha256') != current.get('definition_sha256') if previous and current else None,
+                     'definition_changed': previous.get('definition_sha256') != current.get('definition_sha256') if previous and current and previous.get('definition_sha256') and current.get('definition_sha256') else None,
                      'duration_delta': round((current['end']-current['start'])-(previous['end']-previous['start']), 3) if previous and current and all(k in b for b in (previous,current) for k in ('start','end')) else None,
                      'evidence_changed': previous_hash != current_hash if previous_hash and current_hash else None,
-                     'results_changed': [{k:v for k,v in x.items() if k != 'at'} for x in previous.get('expectations', [])] != [{k:v for k,v in x.items() if k != 'at'} for x in current.get('expectations', [])] if previous and current else None})
+                     'results_changed': [{k:v for k,v in x.items() if k != 'at'} for x in previous.get('expectations', [])] != [{k:v for k,v in x.items() if k != 'at'} for x in current.get('expectations', [])] if previous and current and 'expectations' in previous and 'expectations' in current else None})
     from reshoot.screenshots import listing
     old_shots = {row['name']: row for row in listing(old_root, old)}
     new_shots = {row['name']: row for row in listing(new_root, new)}

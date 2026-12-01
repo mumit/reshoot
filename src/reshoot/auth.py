@@ -74,18 +74,30 @@ def context_options(board, root):
     return result
 
 
+
+def origin_for(url):
+    parts = urlsplit(url)
+    if parts.scheme not in ('http', 'https') or not parts.hostname:
+        return None
+    host = parts.hostname.lower()
+    if ':' in host:
+        import ipaddress
+        host = '[' + ipaddress.ip_address(host).compressed + ']'
+    else:
+        host = host.encode('idna').decode()
+    port = parts.port
+    return parts.scheme + '://' + host + (':' + str(port) if port and port != {'http': 80, 'https': 443}[parts.scheme] else '')
+
 async def initialize(context, board, url):
     values = {name: environment(ref['env']) for name, ref in board.get('auth', {}).get('local_storage', {}).items()}
     headers = {name: environment(ref['env']) for name, ref in board.get('auth', {}).get('headers', {}).items()}
     if values or headers:
-        parts = urlsplit(url)
-        if parts.scheme not in ('http', 'https') or not parts.netloc:
+        origin = origin_for(url)
+        if origin is None:
             raise ValueError('Demo environment authentication needs an http:// or https:// app URL.')
-        origin = parts.scheme + '://' + parts.netloc
     if headers:
         async def authorized(route):
-            requested = urlsplit(route.request.url)
-            if requested.scheme + '://' + requested.netloc == origin:
+            if origin_for(route.request.url) == origin:
                 await route.continue_(headers={**route.request.headers, **headers})
             else:
                 await route.continue_()

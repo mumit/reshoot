@@ -16,6 +16,7 @@ uv run python packaging/macos/build.py --out takes/Reshoot.app
 open takes/Reshoot.app
 ```
 
+The build targets the current architecture and macOS version.
 The output contains the Python interpreter and standard library, installed engine
 and browser dependencies, the pinned recording Chromium, ffmpeg/ffprobe and their
 non-system dynamic libraries. Python/encoding tools are resolved inside the app.

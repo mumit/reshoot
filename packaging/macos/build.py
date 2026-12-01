@@ -79,10 +79,10 @@ def build(output):
         libraries = tools(resources)
         shutil.copy2(ROOT / 'LICENSE', resources / 'RESHOOT-LICENSE')
         plist = {'CFBundleIdentifier': 'dev.reshoot.prototype', 'CFBundleExecutable': 'Reshoot', 'CFBundleName': 'Reshoot',
-                 'CFBundlePackageType': 'APPL', 'CFBundleShortVersionString': tomllib.loads((ROOT / 'pyproject.toml').read_text())['project']['version'], 'LSMinimumSystemVersion': '12.0',
+                 'CFBundlePackageType': 'APPL', 'CFBundleShortVersionString': tomllib.loads((ROOT / 'pyproject.toml').read_text())['project']['version'], 'LSMinimumSystemVersion': platform.mac_ver()[0],
                  'NSHighResolutionCapable': True, 'NSAppTransportSecurity': {'NSAllowsLocalNetworking': True}}
         with (contents / 'Info.plist').open('wb') as file: plistlib.dump(plist, file)
-        metadata = {'kind': 'local-mac-prototype', 'architecture': platform.machine(), 'python': sys.version,
+        metadata = {'kind': 'local-mac-prototype', 'architecture': platform.machine(), 'macos': platform.mac_ver()[0], 'python': sys.version,
                     'browser': chromium.parents[2].name, 'browser_executable': 'browser/Chromium.app/Contents/MacOS/' + chromium.name, 'encoding_libraries': libraries,
                     'scope': 'Local ad-hoc prototype. No clean-machine, signing identity, notarization or redistribution validation.'}
         (resources / 'build.json').write_text(json.dumps(metadata, indent=2))

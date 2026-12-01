@@ -14,10 +14,10 @@ this repository. Run one exercise at a time on an otherwise idle machine.
 
 Both workflows save and filter the same note using equivalent accessible
 handles and three result checks. Cases cover the initial app, a renamed search
-control, a delayed first field and a save returning the wrong content. A failed
+control, a search control delayed four seconds after save and a save returning the wrong content. A failed
 run is retained. Reshoot attempts its suggested locator repair; the Demotale
 scenario receives an explicit locator edit. Both rerun the same proof. The
-baseline also asks Demotale to record MP4/GIF, rather than treating its check-only
+baseline and repaired refresh also ask Demotale to record MP4/GIF, rather than treating its check-only
 frames as video delivery.
 
 `results.json` records exact tool revisions, operation, exit status and machine

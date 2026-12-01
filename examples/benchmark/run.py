@@ -1,5 +1,6 @@
 """Local synthetic update exercise. Machine times do not measure human effort."""
 import argparse
+import hashlib
 import json
 import shlex
 import subprocess
@@ -28,9 +29,9 @@ def run(output, demotale=None):
     app_url = tomllib.loads(config.read_text())['app']['url']
     port = str(urlsplit(app_url).port)
     original = (demo / 'index.html').read_text()
-    results = {'schema_version':1, 'methods':{}, 'runs':[],
+    results = {'schema_version':1, 'protocol': 'Baseline delivery, changed control and full refresh, search control delayed 4 seconds after save, wrong saved content', 'methods':{}, 'runs':[],
                'scope':'Synthetic automated exercise on one development Mac. No manual capture timing, independent-user result, human effort, agent cost or quality rating. Check-only and recording times have different work scopes. Media remains local and unaccepted.'}
-    results['methods']['reshoot'] = {'revision': subprocess.check_output(['git','-C',str(ROOT),'rev-parse','HEAD'],text=True).strip(), 'workflow':'complete checked preview with MP4/GIF; privacy scan deliberately excluded from this timing'}
+    results['methods']['reshoot'] = {'revision': subprocess.check_output(['git','-C',str(ROOT),'rev-parse','HEAD'],text=True).strip(), 'workflow':'complete checked preview with MP4/GIF; privacy scan deliberately excluded from this timing', 'tracked_diff_sha256':hashlib.sha256(subprocess.check_output(['git','-C',str(ROOT),'diff','HEAD','--binary'])).hexdigest(), 'dependency_setup_seconds':None}
     cli = [sys.executable, '-m', 'reshoot.cli']
     def measure(method, scenario, operation, command, cwd):
         started=time.monotonic()
@@ -40,6 +41,9 @@ def run(output, demotale=None):
         if method=='reshoot' and operation.endswith('preview'):
             root,report=review.runs(demo)[0]
             row.update(run_id=report['id'],checks=report.get('expectations_status'),check_count=report.get('expectations_count'),ok=report.get('ok'))
+        if method=='demotale':
+            payload=json.loads((output / f'{method}-{scenario}-{operation}.log').read_text())
+            row.update(ok=payload.get('ok', False), problem_codes=[item['code'] for item in payload.get('problems', [])])
         results['runs'].append(row); (output / 'results.json').write_text(json.dumps(results,indent=2))
         return row
     contender=None
@@ -55,7 +59,7 @@ def run(output, demotale=None):
         (home / 'demo/notes.demo.ts').write_text(scenario)
         results['methods']['demotale']={'revision':subprocess.check_output(['git','-C',str(contender),'rev-parse','HEAD'],text=True).strip(),'workflow':'native check, then record with configured MP4/GIF on the baseline; source repair is explicit'}
     variants={'baseline':original,'renamed-control':original.replace('placeholder="Search notes"','placeholder="Filter notes"'),
-              'delayed-control':original.replace('</body>',"<script>const delayed=document.querySelector('#text'), holder=delayed.parentElement;delayed.remove();setTimeout(()=>holder.prepend(delayed),1500);</script></body>")}
+              'delayed-control':original.replace('</body>',"<script>document.querySelector('form').addEventListener('submit',()=>{const delayed=document.querySelector('#q'),holder=delayed.parentElement;delayed.remove();setTimeout(()=>holder.append(delayed),4000);},{once:true});</script></body>")}
     variants['wrong-result']=original.replace('text: t.value.trim()', 'text: \"Wrong synthetic result\"')
     if variants['wrong-result']==original: raise ValueError('Update the wrong-result mutation for this fixture before benchmarking.')
     for name, source in variants.items():
@@ -78,6 +82,7 @@ def run(output, demotale=None):
             if contender:
                 path=home / 'demo/notes.demo.ts';path.write_text(path.read_text().replace('Search notes','Filter notes'))
                 measure('demotale',name,'repaired-check',command+['check','--json'],home)
+                measure('demotale',name,'repaired-record',command+['record','--json'],home)
             board.write_text(original_board)
             if contender:(home / 'demo/notes.demo.ts').write_text(scenario)
     (output / 'results.json').write_text(json.dumps(results,indent=2))

@@ -39,6 +39,7 @@ as evidence; use the [roadmap](../../ROADMAP.md) for planned work.
 
 | Date | Record |
 |---|---|
+| 2026-11-30 | [Review implementation and competitor exercise](2026-11-30-review-implementation.md): bounded features, split browser regression, synthetic Demotale comparison and relocated Mac prototype; human savings and clean installation unvalidated |
 | 2026-11-08 | [State machines and shared workflow](2026-11-08-state-machines.md): 31 lifecycles, shared capabilities, read-only agent status and explicit job cancellation |
 | 2026-10-25 | [Studio revision comparison](2026-10-25-studio-comparison.md): checked frame pairs, stable IDs, pinned revisions and bound review links |
 | 2026-10-25 | [Upstream integration](2026-10-25-upstream-integration.md): existing-project reopening and Vision reader fallback retained alongside setup recovery |

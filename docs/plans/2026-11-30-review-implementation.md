@@ -62,10 +62,30 @@ Do not push, publish, accept demonstration media or recruit outside users.
       libraries. Bundled doctor, notes preview and owned Studio shutdown pass
       with isolated HOME/PATH. Native WKWebView opens and plays the synthetic
       project; inspected only its window. Clean-machine validation is outstanding.
-- [ ] Evidence: synthetic update benchmark, integrated regression checks, encoded
+- [x] Evidence: synthetic update benchmark, integrated regression checks, encoded
       frame inspection, documentation links/examples and plugin validation.
 
 Update this checklist with the commits and evidence as each package is finished.
 Explicitly deferred expansions in the review remain deferred. Clean-machine Mac
 installation and independent-user evidence require environments or people beyond
 this checkout; do not label local validation as either of them.
+
+## Validation outcome
+
+The [validation record](../validation/2026-11-30-review-implementation.md) records
+453 fast tests and coverage of all 78 distinct browser cases across regression
+and focused reruns. The final synthetic exercise verifies baseline delivery,
+changed-control refusal and repair, a four-second control delay after saving,
+and wrong-result refusal in reshoot and Demotale. It does not establish speed or
+picture-quality superiority. New notes finals, chapters, clip, inventory,
+retention and the relocated packaged engine pass local integration. Plugin
+validation and documentation checks pass. No media was accepted for sharing.
+
+## External validation still blocked
+
+A separate clean Mac, timed human/manual comparisons and hosted CI evidence
+cannot be supplied by this checkout alone. Independent-user recruitment remains
+deferred. Hosted publication requires the owner's explicit authorization; none
+was requested or performed. These are outstanding evidence, not completed tests.
+All bounded local implementation packages above are committed. Explicitly
+deferred expansions in the original review remain deferred.

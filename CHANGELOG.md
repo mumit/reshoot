@@ -95,6 +95,10 @@ change project files or commands.
 
 ### Fixed
 
+- Demo authentication recognizes canonical default ports and IPv6 origins.
+  Comparisons mark missing older metadata as unavailable and ignore frames
+  outside the selected recordings.
+
 - Demonstrated imports replay when the file input is hidden behind a button.
   File hashing keeps subsequent recorded actions in order.
 - Missing or stalled Git metadata no longer blocks recording or hides projects

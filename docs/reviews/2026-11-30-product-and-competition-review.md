@@ -467,4 +467,6 @@ the reviewed commit, not an assertion that those gaps remain in the current code
 The [synthetic update exercise](../../examples/benchmark/README.md) makes the
 first comparative task reproducible; automated machine times do not establish
 human effort savings or product superiority. Clean-machine Mac distribution and
-independent-user evidence remain separate validation requirements.
+independent-user evidence remain separate validation requirements. See the
+[implementation validation](../validation/2026-11-30-review-implementation.md) for
+observed outcomes and limits.

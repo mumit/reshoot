@@ -16,6 +16,9 @@
 
 - [Keep a demo current and share it](publish.md)
 - [Refresh it in CI](ci.md)
+- [Demo inventory](projects.md#inventory-several-documentation-demos)
+- [Chaptered docs and release clips](projects.md#documentation-and-release-exports)
+- [Recording storage](projects.md#recording-storage)
 
 ## Look something up
 
@@ -28,6 +31,7 @@
 ## Other ways to record
 
 - [Your own web app](your-app.md)
+- [Reuse an explicit Playwright task](playwright.md)
 - [A macOS window](macos-window.md)
 - [Manual workflow](manual.md): Python stories, VHS terminals and Python edits
 

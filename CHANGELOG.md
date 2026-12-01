@@ -8,6 +8,17 @@ change project files or commands.
 
 ### Added
 
+- Explicit local exports and run records register their source history for
+  retention. Copy verification catches changed media before replacing outputs;
+  export and acceptance operations hold the same cleanup lock as recording.
+  Popup demonstrations retain a blocking draft instead of silently losing the
+  additional page.
+
+- The main studio action follows a live job into **Cancel update** and disables
+  cancellation while saving. Environment credential typing is restricted to
+  off-camera setup. Existing explicit synthetic upload paths remain supported;
+  recorder-generated references use checked project-local demo files.
+
 - A local Mac packaging prototype embeds Studio, opens projects, remembers the
   last project, saves downloads and owns its backend lifecycle. Its build bundles
   Python, the engine, pinned Chromium and encoding libraries. Clean-machine
@@ -83,6 +94,11 @@ change project files or commands.
   download earlier recordings.
 
 ### Fixed
+
+- Demonstrated imports replay when the file input is hidden behind a button.
+  File hashing keeps subsequent recorded actions in order.
+- Missing or stalled Git metadata no longer blocks recording or hides projects
+  from inventory. Repository metadata is optional and time bounded.
 
 - Browser actions wait for controls that appear after loading instead of
   immediately reporting a missing control. Readiness and input share the action's

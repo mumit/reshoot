@@ -457,3 +457,14 @@ This review adds a reproduced delayed-control defect, new encoded-output and
 studio inspection, and a wider set of direct open source competitors. It raises
 the priority of a bounded Playwright bridge while keeping capture reliability,
 repeatable state and readable output ahead of it.
+
+## Implementation follow-up
+
+The owner authorized local implementation and commits after this review. The
+[implementation ledger](../plans/2026-11-30-review-implementation.md) tracks the
+bounded work packages and their validation. The original findings above describe
+the reviewed commit, not an assertion that those gaps remain in the current code.
+The [synthetic update exercise](../../examples/benchmark/README.md) makes the
+first comparative task reproducible; automated machine times do not establish
+human effort savings or product superiority. Clean-machine Mac distribution and
+independent-user evidence remain separate validation requirements.

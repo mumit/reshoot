@@ -150,7 +150,7 @@ To try another recording size before saving it, run
 | `scroll` | `dy` (`300`) | Scrolls down `dy` pixels |
 | `navigate` | `url` | Opens a page |
 | `wait` | `target` | Waits until the target is visible |
-| `upload` | `target`, `file` | Uploads an existing demo file relative to the storyboard, inside its folder |
+| `upload` | `target`, `file` | Uploads an existing demo file; relative paths start beside the storyboard |
 | `hover` | `target` | Moves the native pointer onto a control |
 
 ### Demo login and initial state
@@ -181,7 +181,7 @@ contains = "Ready"
 | `[auth] state` | Loads saved state under the storyboard's `.auth/` folder |
 | `[auth.headers] NAME = {env = "VARIABLE"}` | Adds the header only to requests at the app URL's origin |
 | `[auth.local_storage] KEY = {env = "VARIABLE"}` | Sets the key only at that same origin before page scripts |
-| `type` action `text_env` | Types a named environment variable instead of `text`; useful in off-camera setup |
+| `type` action `text_env` | Types a named environment variable instead of `text`; allowed only in off-camera `[[setup]]` |
 | `[[initial]]` | Uses the result-check fields below after setup and before recording, including partial replay |
 
 Set the named variables in the environment running reshoot. A missing variable
@@ -453,7 +453,7 @@ documentation = ["README.md", "docs/getting-started.md"]
 
 Run `reshoot inventory demos.toml` or add `--json`. It reads each configured
 browser project's saved source, pending changes, latest successful and accepted
-run, next action and documentation destinations. Missing projects report an
+run, a saved accepted record when present, the next action and documentation destinations. Missing projects report an
 error without hiding the others. It starts no app or tool checks and writes
 nothing. A recording's age does not prove it is stale; remote app and database
 changes remain unobserved. Destination existence does not prove published media
@@ -496,7 +496,7 @@ Save a plan outside `takes/` and `accepted/` with
 `reshoot storage plan demo --keep 5 --out demo/storage-plan.json`. Read its exact
 run IDs and reasons. To remove those eligible folders, explicitly run
 `reshoot storage prune demo --plan demo/storage-plan.json`. It refuses an outdated
-or edited candidate list. A recording or derivative export holds a shared lock;
-pruning waits for it and checks the plan again. A new recording, changed file or
+or edited candidate list. Recording, export and acceptance wait for cleanup to finish;
+pruning waits for active operations and checks the plan again. A new recording, changed file or
 new reference requires a new plan. Keep at least one recent run of each outcome.
 There is no automatic cleanup and deleted history cannot be undone.

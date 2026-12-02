@@ -166,11 +166,12 @@ def test_story_errors_name_the_beat_and_operation(tmp_path):
 
 
 @pytest.mark.browser
-def test_select_chooses_a_dropdown_option_by_its_label(tmp_path, native_page):
-    p = board(tmp_path / 'story.toml', native_page, '''[[beat.action]]
+@pytest.mark.parametrize('option', ['feature', 'f'])
+def test_select_chooses_a_dropdown_option_by_its_label_or_value(tmp_path, native_page, option):
+    p = board(tmp_path / 'story.toml', native_page, f'''[[beat.action]]
 type = "select"
-target = {css = "#label"}
-option = "feature"''', '''[[beat.expect]]
+target = {{css = "#label"}}
+option = "{option}"''', '''[[beat.expect]]
 type = "value"
 target = {css = "#label"}
 value = "f"''')
@@ -178,6 +179,20 @@ value = "f"''')
         main(['web', str(p), str(tmp_path / 'take.mp4')])
     assert result.value.code == 0
     assert json.loads((tmp_path / 'take.take.json').read_text())['beats'][0]['status'] == 'passed'
+
+
+@pytest.mark.browser
+def test_setup_typing_finds_its_field_once(tmp_path, native_page):
+    # The page marks the field as soon as it changes, so its target stops matching after the first key.
+    (tmp_path / 'typing.html').write_text('<input id=name oninput="this.classList.add(\'started\')">')
+    p = board(tmp_path / 'story.toml', native_page + 'typing.html', expectation='''[[beat.expect]]
+type = "value"
+target = {css = "#name"}
+value = "abc"''')
+    p.write_text(p.read_text().replace('[[beat]]', '[[setup]]\ntype = "type"\ntarget = {css = "#name:not(.started)"}\ntext = "abc"\n[[beat]]', 1))
+    with pytest.raises(SystemExit) as result:
+        main(['web', str(p), str(tmp_path / 'take.mp4')])
+    assert result.value.code == 0
 
 
 def test_rec_toml_writes_dropdown_choices_as_select_actions(tmp_path):
@@ -434,8 +449,9 @@ def test_a_browser_that_cannot_start_points_at_sandboxes(tmp_path, monkeypatch):
     with pytest.raises(SystemExit) as result:
         main(['web', str(p), str(tmp_path / 'take.mp4')])
     assert result.value.code == 2
-    error = json.loads((tmp_path / 'take.take.json').read_text())['error']
-    assert error.startswith('Chrome could not start') and 'sandbox' in error
+    take = json.loads((tmp_path / 'take.take.json').read_text())
+    assert take['error'].startswith('Chrome could not start') and 'sandbox' in take['error']
+    assert take['failure_kind'] == 'task', 'a storyboard without a demo login has no authentication to blame'
 
 
 @pytest.mark.browser

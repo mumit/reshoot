@@ -1432,15 +1432,15 @@ def page(data, accept, seen=0):
     document = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>reshoot studio</title><link rel="icon" href="data:,"><style>{STYLE}</style></head><body{'' if run else ' data-first="1"'}{' data-new="1"' if state.get('first') else ''} data-seen="{seen}" data-journey="{e(json.dumps(state))}" data-studio-pending="{'1' if state['pending'] else ''}">
 <header><h1>reshoot studio</h1><span class="story">{e(data['story'])}</span>
-<fieldset class="actions" aria-label="Recording and history"{(' disabled' if session else '')}><button type="button" data-history="undo"{'' if data.get('undo') else ' disabled'}>Undo</button>
-<button type="button" data-history="redo"{'' if data.get('redo') else ' disabled'}>Redo</button>
+<div class="actions" role="group" aria-label="Recording and history"><fieldset class="header-tools"{(' disabled' if session else '')}><button type="button" data-history="undo"{'' if data.get('undo') else ' disabled'}>Undo</button>
+<button type="button" data-history="redo"{'' if data.get('redo') else ' disabled'}>Redo</button></fieldset>
 <button type="button" id="next-action" class="primary"{'' if state['action']['enabled'] else ' disabled'}>{e(state['action']['label'])}</button>
-<details class="recording-options"><summary>Recording options</summary>
+<fieldset class="header-tools"{(' disabled' if session else '')}><details class="recording-options"><summary>Recording options</summary>
 <button type="button" data-job="update"{'' if state['actions']['update']['enabled'] else ' disabled'} title="{e(state['actions']['update']['reason'])}">Update preview</button>
 <button type="button" data-job="run"{'' if state['actions']['run']['enabled'] else ' disabled'} title="{e(state['actions']['run']['reason'] or 'Record the full-size video for review')}" data-hint="Record the full-size video for review">Make final</button>
 <button type="button" data-job="preview" title="Record the whole task again">Record app again</button>
-<p class="hint">{e(state['update_detail'])}</p></details>
-</fieldset><nav class="section-nav" aria-label="Studio sections">{navigation}</nav></header>
+<p class="hint">{e(state['update_detail'])}</p></details></fieldset>
+</div><nav class="section-nav" aria-label="Studio sections">{navigation}</nav></header>
 {recovery}
 {tools_box}
 <section id="journey" class="journey" role="status" aria-live="polite" data-phase="{e(state['phase'])}"><strong id="journey-title">{e(state['title'])}</strong>
@@ -1505,7 +1505,7 @@ body[data-first] .beat .redo { display:none }
 header { display:flex; flex-wrap:wrap; gap:12px; align-items:center; padding:14px 20px; border-bottom:1px solid var(--line); background:var(--panel); position:sticky; top:0; z-index:2 }
 h1 { font-size:17px; margin:0 } h2 { font-size:15px; margin:0 0 8px } h3 { font-size:13px; margin:14px 0 4px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em }
 .story { color:var(--muted) } .actions { margin-left:auto; display:flex; gap:8px; flex-wrap:wrap }
-fieldset.actions, fieldset.side-fields { border:0; padding:0; min-width:0 } fieldset.side-fields { margin:0 } .side { min-width:0 }
+fieldset.header-tools { display:contents } fieldset.side-fields { border:0; padding:0; min-width:0 } fieldset.side-fields { margin:0 } .side { min-width:0 }
 .section-nav { width:100%; display:flex; flex-wrap:wrap; gap:6px; padding:2px 0 5px }
 .section-nav a { color:var(--muted); font-size:13px; text-decoration:none; border:1px solid transparent; border-radius:6px; padding:5px 8px }
 .section-nav a:hover, .section-nav a[aria-current] { color:var(--ink); border-color:var(--accent) }

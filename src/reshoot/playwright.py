@@ -68,8 +68,9 @@ class Task:
     def action(self, kind, target, **values): self.add('action', {'type': kind, 'target': target, **values})
     def locator(self, css): return Locator(self, {'css': css})
     def get_by_test_id(self, name): return Locator(self, {'test_id': name})
-    def get_by_role(self, role, *, name=None, exact=True):
-        if not exact: raise ValueError('Use exact role names in the adapter.')
+    def get_by_role(self, role, *, name=None, exact=None):
+        # Playwright matches part of a name unless told otherwise; reshoot always matches the whole name.
+        if name is not None and exact is not True: raise ValueError('Pass exact=True with a role name: reshoot matches the whole accessible name.')
         return Locator(self, {'role': role, **({'name': name} if name is not None else {})})
     def goto(self, url):
         if self.url is None and self.active is None: self.url = url

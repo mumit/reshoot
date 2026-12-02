@@ -80,6 +80,10 @@ def inspect(project, keep=5):
         counts[success] += 1
         if counts[success] <= keep: protected[root.name] = 'Recent successful run' if success else 'Recent failed run'
         if report.get('review_status') == 'completed': protected[root.name] = 'Accepted recording'
+    # Partial previews count as recent successes but never become latest, so keep each alias's run explicitly.
+    for alias, matches in review.ALIASES.items():
+        root = next((root for root, report in runs if matches(report)), None)
+        if root is not None: protected.setdefault(root.name, f'The {alias} run')
     # Follow explicit metadata and source references, including recuts, review
     # bundles, comparison outputs, saved history and new derivative manifests.
     observations, total = [], 0

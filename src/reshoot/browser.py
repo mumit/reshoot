@@ -84,8 +84,8 @@ async def action(page, entry, events, root, hand=None):
         if entry.get('clear', True):
             await ready(lambda **kw: item.fill('', **kw))
         if not hand:
-            for ch in text:
-                await ready(lambda **kw: item.press_sequentially(ch, **kw))
+            for ch in text:  # into the focused field, so a target that stops matching as it fills still gets every key
+                await ready(lambda: page.keyboard.type(ch), timed=False)
                 await page.wait_for_timeout(65)
         else:  # an uneven rhythm, a little longer after a space
             for ch in text:
@@ -94,7 +94,7 @@ async def action(page, entry, events, root, hand=None):
     elif kind == 'select':
         if not hand:
             await page.wait_for_timeout(250)  # let the cursor rest on the control before the choice changes
-        await ready(lambda **kw: item.select_option(label=entry.get('options', [entry['option']] if 'option' in entry else []), **kw))
+        await ready(lambda **kw: item.select_option(entry.get('options', [entry['option']] if 'option' in entry else []), **kw))
     elif kind == 'hover':
         await ready(item.hover)
     elif kind == 'check':
@@ -211,6 +211,7 @@ async def capture(board, a, frames, out, metadata, spoken):
     from reshoot import auth
     metadata['stage'] = 'checking demo authentication'
     authentication = auth.context_options(board, root)
+    metadata.pop('stage')  # until the page size is set, a failure is reported as starting Chrome
     async with async_playwright() as pw:
         try:
             # Without these flags the screencast sends frames at the page's CSS size whatever the pixel ratio, so @2
@@ -222,6 +223,8 @@ async def capture(board, a, frames, out, metadata, spoken):
             raise RuntimeError(f'Chrome could not start: {redact(str(e).splitlines()[0])}. If this runs inside an agent\'s '
                                'sandbox, such as Codex\'s, Chrome is usually what the sandbox blocks: run the reshoot '
                                'command outside it, with the harness\'s approval') from None
+        if board.get('auth'):
+            metadata['stage'] = 'checking demo authentication'
         try:
             context = await browser.new_context(viewport={'width': w, 'height': h}, device_scale_factor=cap_dpr,
                                                 color_scheme=a.theme or board.get('theme', 'dark'), locale='en-US', timezone_id='UTC',
@@ -232,6 +235,7 @@ async def capture(board, a, frames, out, metadata, spoken):
                 raise ValueError('Saved demo login state could not be loaded. Save a fresh login with reshoot auth login.') from None
             raise
         await auth.initialize(context, board, a.url or board.get('url', 'http://localhost:8000/'))
+        metadata.pop('stage', None)
         page = await context.new_page()
         metadata['browser'] = browser.version
         errors = []

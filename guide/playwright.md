@@ -36,6 +36,8 @@ usual. Export alone does not run checks or create verified footage.
 Supported expectations: `to_contain_text`, `to_have_count`, `to_be_visible`,
 `to_have_value`, `to_be_checked(checked=True|False)`. Supported locator methods:
 `locator(css)`, `get_by_test_id(id)`, `get_by_role(role, name=..., exact=True)`.
+Pass `exact=True` with a role name: reshoot matches the whole name, while
+Playwright otherwise matches part of it.
 `select_option(label=...)` accepts one label or a list. Uploads use paths relative
 to the storyboard within its folder. Use only synthetic files and data.
 

@@ -64,6 +64,16 @@ def test_storage_plan_is_read_only_stale_guarded_and_preserves_referenced_histor
     assert all(run[0].exists() for index, run in enumerate(runs) if index != 3)
 
 
+def test_storage_keeps_the_latest_run_when_partial_previews_are_newer(tmp_path):
+    full = recording(tmp_path, 1, mode='final')
+    recording(tmp_path, 2, mode='partial-preview')
+    latest = review.resolve(tmp_path / 'takes/runs/latest')
+    assert latest == full[0]
+    plan = storage.inspect(tmp_path, keep=1)
+    assert full[1]['id'] not in plan['candidates']
+    assert {row['id']: row['reason'] for row in plan['runs']}[full[1]['id']] == 'The latest run'
+
+
 @pytest.mark.browser
 def test_offline_chapters_search_and_seek_without_network_or_page_errors(tmp_path):
     from playwright.sync_api import sync_playwright, expect

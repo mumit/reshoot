@@ -15,7 +15,7 @@ def test_explicit_shared_task_exports_checks_and_preserves_order(tmp_path):
         bridge.export(source, output)
 
 
-@pytest.mark.parametrize('body', ["page.locator('#q').first.click()", "page.evaluate('42')", "expect(page.locator('#q')).to_have_text('x')", "expect(page.locator('#q')).to_be_visible(); page.locator('#q').click()"])
+@pytest.mark.parametrize('body', ["page.locator('#q').first.click()", "page.evaluate('42')", "expect(page.locator('#q')).to_have_text('x')", "expect(page.locator('#q')).to_be_visible(); page.locator('#q').click()", "page.get_by_role('button', name='Save').click(); expect(page.locator('#list')).to_contain_text('x')"])
 def test_unsupported_code_leaves_no_partial_output(tmp_path, body):
     source = tmp_path / 'task.py'
     source.write_text("def demo(page, expect, step):\n page.goto('http://localhost/')\n with step('result', purpose='Synthetic outcome'):\n  " + body + '\n')

@@ -207,7 +207,7 @@ def test_filmstrip_keyboard_selection_preserves_edits_and_blocks_invalid_step_sw
 
 @pytest.mark.browser
 def test_the_studio_edits_a_caption_and_recuts_the_run(tmp_path):
-    from playwright.sync_api import sync_playwright
+    from playwright.sync_api import sync_playwright, expect
     from test_reshoot import free_port
     from reshoot import web
     from reshoot.cli import main
@@ -309,6 +309,12 @@ def test_the_studio_edits_a_caption_and_recuts_the_run(tmp_path):
             page.reload()
             assert page.locator('.redo.changed').count() == 1
             assert page.locator('#session-recovery').is_visible()
+            # The header's main action leads to recovery while the other header tools wait for it.
+            expect(page.locator('#next-action')).to_have_text('Review saved history')
+            expect(page.locator('#next-action')).to_be_enabled()
+            expect(page.locator('[data-history=undo]')).to_be_disabled()
+            page.locator('#next-action').click()
+            expect(page.locator('#session-recovery')).to_be_in_viewport()
             with page.expect_navigation():
                 page.locator('[data-session=fresh]').click()
             page.locator('.beat[data-beat=search] [data-from]').click()

@@ -94,9 +94,12 @@ runs:
           *) echo 'browser must be system or playwright' >&2; exit 2 ;;
         esac
         if [ "$RUNNER_OS" = "Linux" ]; then
-          uv tool run --from "${GITHUB_ACTION_PATH}[browser]" playwright install --with-deps chromium
-        else
-          uv tool run --from "${GITHUB_ACTION_PATH}[browser]" playwright install chromium
+          deps=--with-deps
+        fi
+        # Pinned Playwright supports only the runner images it was released for; a newer ubuntu-latest can be too new.
+        if ! uv tool run --from "${GITHUB_ACTION_PATH}[browser]" playwright install ${deps:-} chromium; then
+          echo "::error::The pinned Playwright has no Chromium for this runner (${ImageOS:-unknown image}). Set runs-on to an older image such as ubuntu-24.04, or use browser: system." >&2
+          exit 1
         fi
         echo 'RESHOOT_BROWSER=playwright' >> "$GITHUB_ENV"
 

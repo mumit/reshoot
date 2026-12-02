@@ -2,7 +2,12 @@
 # Optional failing step after recording, before commenting. Requires the reshoot
 # version containing `proof check`, a release after 0.3.15; 0.3.15 and earlier lack it.
 # env: BASE = trusted base ref, CURRENT = new run folder, PROJECT = demo folder.
-# Example workflow step: run: bash examples/github/proof-policy.sh
+# Example workflow step, after the reshoot step and before the comment:
+#   - id: proof
+#     if: steps.shoot.outputs.ok == 'true'
+#     env: { BASE: '${{ github.base_ref }}', SUMMARY: '${{ steps.shoot.outputs.summary }}' }
+#     run: CURRENT="$(dirname "$SUMMARY")" bash examples/github/proof-policy.sh
+# With id: proof, check.yml's comment says when this step failed.
 # Keep this outside any `continue-on-error` comment step.
 set -euo pipefail
 : "${BASE:?Set the pull request base ref}"

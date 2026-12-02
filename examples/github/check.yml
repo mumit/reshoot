@@ -41,6 +41,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
           OK: ${{ steps.shoot.outputs.ok }}
+          PROOF: ${{ steps.proof.outcome }} # set only if you add the optional proof-policy.sh step with id: proof
           SUMMARY: ${{ steps.shoot.outputs.summary }}
           BASE: ${{ github.base_ref }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -51,7 +52,11 @@ jobs:
             if [ -z "$SUMMARY" ]; then
               echo "**The demo check could not run**, so this change is not checked yet. It stopped before recording anything: the log of [this run]($RUN_URL) says why."
             elif [ "$OK" = "true" ]; then
-              echo "**The demo still works with this change.**"
+              if [ "$PROOF" = "failure" ]; then
+                echo "**The demo still works, but this change removes result checks.** This check fails until \`demo/proof-ack.json\` acknowledges each removal listed below."
+              else
+                echo "**The demo still works with this change.**"
+              fi
             else
               echo "**This change stops the demo.** The run stopped on the step below instead of recording the wrong thing."
             fi

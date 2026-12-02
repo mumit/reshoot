@@ -22,6 +22,13 @@ def classified(previous, current):
     return result
 
 
+def content(value):
+    # Demo data and task sources name where each file was, which differs between machines; compare what they held.
+    if isinstance(value, list) and all(isinstance(row, dict) and 'sha256' in row for row in value):
+        return [row['sha256'] for row in value]
+    return value
+
+
 def inputs(previous, current):
     from reshoot import journey
     before, after = previous.get('inputs', {}), current.get('inputs', {})
@@ -32,7 +39,7 @@ def inputs(previous, current):
                           (('edit_sha256',), 'Cut, look or audio'),
                           (('commit', 'tracked_diff_sha256', 'dirty_index_sha256'), 'Repository revision'),
                           (('reshoot',), 'Reshoot version')]:
-        if any(before.get(key) != after.get(key) for key in fields):
+        if any(content(before.get(key)) != content(after.get(key)) for key in fields):
             categories.append(label)
     if before != after and not categories:
         categories.append('Recording metadata')

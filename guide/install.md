@@ -148,6 +148,9 @@ On Linux CI, use `python -m playwright install --with-deps chromium` to install
 its OS libraries too. The Action's optional `browser: playwright` performs this
 installation. It requires the unreleased Action version containing the input.
 Pin the Action to an exact released commit when that version is available.
+Pinned Playwright installs only on the runner images it supports, so a new
+`ubuntu-latest` can be too new: set `runs-on: ubuntu-24.04`, or keep the default
+`browser: system`.
 `RESHOOT_CHROME` overrides either selection; unset it to use the pinned browser.
 Restart the studio after changing browser selection.
 

@@ -352,6 +352,16 @@ def test_input_categories_do_not_infer_app_changes_from_recording_view():
     assert differences.inputs(old, new) == ['Recording configuration']
 
 
+
+def test_demo_data_from_another_machine_with_the_same_bytes_is_unchanged():
+    from reshoot import differences
+    old = {'inputs': {'fixtures': [{'source': 'local source 769992a09111', 'sha256': 'same'}]}}
+    new = {'inputs': {'fixtures': [{'source': 'local source 7a6dac367232', 'sha256': 'same'}]}}
+    assert differences.inputs(old, new) == ['Recording metadata']
+    new['inputs']['fixtures'][0]['sha256'] = 'different'
+    assert differences.inputs(old, new) == ['Demo data']
+
+
 def test_cli_comparison_never_reads_unbound_frames_or_claims_legacy_definitions_match(tmp_path, monkeypatch):
     from reshoot import differences
     old, new = recording(tmp_path, 1), recording(tmp_path, 2)
@@ -378,3 +388,20 @@ def test_the_pull_request_table_leaves_added_and_removed_steps_blank(tmp_path):
     rows = {line.split(' | ')[1]: line for line in out.read_text().splitlines() if line.startswith('| ') and ' | ' in line}
     assert 'unavailable' not in rows['added'] + rows['removed']
     assert rows['added'].endswith('|  |  |  |  |'), rows['added']
+
+
+def test_the_pull_request_comment_warns_only_about_removed_checks(tmp_path):
+    from types import SimpleNamespace
+    check = {'type': 'visible', 'target': {'css': '#list li'}}
+    old, new = recording(tmp_path, 1), recording(tmp_path, 2)
+    def text(previous, current):
+        for run, checks in ((old, previous), (new, current)):
+            path = run[0] / 'takes/demo.take.json'
+            data = json.loads(path.read_text()); data['beats'][0]['checks'] = checks
+            path.write_text(json.dumps(data)); rebind(run)
+        out = tmp_path / 'summary.md'
+        review.compare(SimpleNamespace(previous=str(old[0]), current=str(new[0]), out=str(tmp_path / 'c.json'), markdown=str(out)))
+        return out.read_text()
+    added = text([], [check])
+    assert 'Added to' in added and 'no longer proves' not in added
+    assert 'no longer proves' in text([check], [])

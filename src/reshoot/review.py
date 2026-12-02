@@ -589,8 +589,9 @@ def summary(result, report, root):
     changed = [(row, kind, words) for row in result['beats'] if row.get('checks_changed')
                for kind in ('removed', 'added') for words in row['checks_changed'][kind]]
     if changed:
-        lines += ['', '### Result checks changed', '',
-                  'A removed check no longer proves its step worked. Make sure each one was removed on purpose.', '']
+        lines += ['', '### Result checks changed', '']
+        if any(kind == 'removed' for _, kind, _ in changed):
+            lines += ['A removed check no longer proves its step worked. Make sure each one was removed on purpose.', '']
         lines += [f"- {'**Removed** from' if kind == 'removed' else 'Added to'} {shown_step(row['beat'], result['beats'])}: {words}"
                   for row, kind, words in changed]
     if result.get('screenshots'):

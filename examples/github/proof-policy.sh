@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Optional failing step after recording, before commenting. Requires the reshoot
-# version containing `proof check`, a release after 0.3.15; 0.3.15 and earlier lack it.
+# version containing `proof check`: 0.3.16 or later.
 # env: BASE = trusted base ref, CURRENT = new run folder, PROJECT = demo folder.
 # Example workflow step, after the reshoot step and before the comment:
 #   - id: proof

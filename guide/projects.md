@@ -406,7 +406,7 @@ and commit that file with the story change. It binds the baseline and check sets
 another rerender with the same proof retains it, another removal invalidates it.
 No media is accepted by this command. For a failing CI step outside the optional
 comment job, adapt [proof-policy.sh](../examples/github/proof-policy.sh). It needs
-a release after 0.3.15; 0.3.15 and earlier do not include these commands. The
+reshoot 0.3.16 or later. The
 acknowledgement is part of the pull request, so its author can write it. To make
 someone else approve each removal, give `demo/proof-ack.json` a code owner.
 

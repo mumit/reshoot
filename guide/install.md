@@ -146,8 +146,7 @@ RESHOOT_BROWSER=playwright uv run reshoot preview demo/reshoot.toml
 
 On Linux CI, use `python -m playwright install --with-deps chromium` to install
 its OS libraries too. The Action's optional `browser: playwright` performs this
-installation. It requires the unreleased Action version containing the input.
-Pin the Action to an exact released commit when that version is available.
+installation from 0.3.16 on. Pin the Action to an exact released commit.
 Pinned Playwright installs only on the runner images it supports, so a new
 `ubuntu-latest` can be too new: set `runs-on: ubuntu-24.04`, or keep the default
 `browser: system`.

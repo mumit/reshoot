@@ -4,7 +4,12 @@ Each release names what changed for people making demos. Versions follow
 [semantic versioning](https://semver.org/); before 1.0, a minor version may
 change project files or commands.
 
-## Unreleased
+## 0.3.16 (2026-12-01)
+
+Upgrade the project skills with `reshoot skills claude --directory . --replace`
+(or `codex`): they now need 0.3.16. If you use the pull-request check, copy the
+new `examples/github/check.yml`; to fail a pull request that removes result
+checks, add the step shown in `examples/github/proof-policy.sh`.
 
 ### Added
 
@@ -56,8 +61,9 @@ change project files or commands.
   [the guide](guide/playwright.md).
 - `RESHOOT_BROWSER=playwright`, or `browser: playwright` in the GitHub Action,
   records with the Chromium that matches reshoot's Playwright version instead
-  of your Chrome. `reshoot doctor` warns when a checkout's version differs from
-  the installed one.
+  of your Chrome. On GitHub, use `runs-on: ubuntu-24.04` with it: the pinned
+  Playwright has no Chromium for Ubuntu 26.04. `reshoot doctor` warns when a
+  checkout's version differs from the installed one.
 - A Mac app prototype in `packaging/macos/` bundles the studio, engine and
   browser. It is not signed, notarized or tested on a clean Mac.
 

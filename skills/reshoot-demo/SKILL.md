@@ -12,7 +12,7 @@ that the demo passed. Tools, live studio jobs and unsaved fields are not checked
 
 ## Set up
 
-Run `reshoot --version`. Requires reshoot CLI 0.3.15 or newer. Inspect `--help` before using unreleased commands. Upgrade with `reshoot upgrade --yes` when needed; follow the repository installation guide if missing.
+Run `reshoot --version`. Requires reshoot CLI 0.3.16 or newer. Inspect `--help` before using unreleased commands. Upgrade with `reshoot upgrade --yes` when needed; follow the repository installation guide if missing.
 
 Run `reshoot doctor --config CONFIG --probe`. Its synthetic encoding, browser
 and text-scan probes do not validate the app, faces or final media. Fix failures

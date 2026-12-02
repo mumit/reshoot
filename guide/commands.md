@@ -163,5 +163,5 @@ For a pinned Chromium revision, follow [pinned browser setup](install.md#use-the
 | Remove only that unchanged plan's eligible history | `reshoot storage prune demo --plan demo/storage-plan.json` |
 
 See [documentation and release exports](projects.md#documentation-and-release-exports)
-and [recording storage](projects.md#recording-storage). These commands require the
-unreleased version containing them.
+and [recording storage](projects.md#recording-storage). These commands need
+reshoot 0.3.16 or later.

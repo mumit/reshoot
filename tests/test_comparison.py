@@ -208,7 +208,9 @@ def test_studio_compares_two_captures_with_mobile_layout_and_pinned_current_run(
             expect(page.locator('#comparison-status')).to_have_text('Compared 2 result-check steps.')
             expect(page.locator('.compare-pair img')).to_have_count(4)
             page.get_by_text('Wipe between checked frames', exact=True).first.click()
-            wipe = page.get_by_label('Current frame revealed (%)').first
+            names = page.locator('input[type=range][aria-label^="Current frame revealed"]').evaluate_all('ranges => ranges.map(range => range.ariaLabel)')
+            assert len(names) == 2 and len(set(names)) == 2, names  # each step's slider has its own name
+            wipe = page.get_by_label(names[0], exact=True)
             wipe.fill('75')
             assert page.locator('.frame-wipe img').nth(1).evaluate('image => image.style.clipPath') == 'inset(0px 25% 0px 0px)'
             assert model(tmp_path, old, current)['beats'][0]['actions_changed'] is False
@@ -313,6 +315,29 @@ def test_proof_policy_binds_baseline_and_check_sets_including_initial_state(tmp_
     assert all(run[1]['review_status'] == 'pending' for run in (old, new, newer))
 
 
+def test_proof_acknowledgement_needs_its_own_baseline_and_an_untouched_file(tmp_path, capsys):
+    from reshoot import proof
+    expected = {'type': 'count', 'target': {'css': '#list li'}, 'count': 1}
+    def made(number, checks):
+        run = recording(tmp_path, number)
+        path = run[0] / 'takes/demo.take.json'
+        data = json.loads(path.read_text()); data['initial_checks'] = []; data['beats'][0]['checks'] = checks
+        path.write_text(json.dumps(data)); rebind(run)
+        return run
+    old, twin, new = made(1, [expected]), made(2, [expected]), made(3, [])
+    ack = tmp_path / 'proof-ack.json'
+    args = SimpleNamespace(previous=old[0], current=new[0], ack=str(ack), operation='acknowledge', json=True)
+    assert proof.main(args) == 0
+    args.operation = 'check'; assert proof.main(args) == 0
+    # The same removal against another baseline with identical checks is not acknowledged.
+    args.previous = twin[0]; assert proof.main(args) == 2
+    args.previous = old[0]
+    data = json.loads(ack.read_text())
+    ack.write_text(json.dumps({**data, 'token': data['token'][::-1]})); assert proof.main(args) == 2
+    ack.write_text(json.dumps([data])); assert proof.main(args) == 2
+    ack.unlink(); assert proof.main(args) == 2
+
+
 def test_explicit_proof_policy_does_not_guess_legacy_metadata(tmp_path):
     from reshoot import proof
     old, new = recording(tmp_path, 1), recording(tmp_path, 2)
@@ -342,3 +367,14 @@ def test_cli_comparison_never_reads_unbound_frames_or_claims_legacy_definitions_
     result = review.compare(SimpleNamespace(previous=old[0], current=new[0], out=str(tmp_path / 'compare.json'), markdown=None, quiet=True))
     assert result['beats'][0]['definition_changed'] is None
     assert result['beats'][0]['evidence_changed'] is None
+
+
+def test_the_pull_request_table_leaves_added_and_removed_steps_blank(tmp_path):
+    from types import SimpleNamespace
+    old = recording(tmp_path, 1, ('removed', 'result'))
+    new = recording(tmp_path, 2, ('result', 'added'), colour='orange')
+    out = tmp_path / 'summary.md'
+    review.compare(SimpleNamespace(previous=str(old[0]), current=str(new[0]), out=str(tmp_path / 'c.json'), markdown=str(out)))
+    rows = {line.split(' | ')[1]: line for line in out.read_text().splitlines() if line.startswith('| ') and ' | ' in line}
+    assert 'unavailable' not in rows['added'] + rows['removed']
+    assert rows['added'].endswith('|  |  |  |  |'), rows['added']

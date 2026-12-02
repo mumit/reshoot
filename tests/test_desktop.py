@@ -22,6 +22,20 @@ def test_desktop_backend_serves_one_project_and_stops_on_signal(tmp_path):
     assert process.returncode == 0, process.stderr.read()
 
 
+def test_desktop_backend_stops_when_the_app_closes_its_input(tmp_path):
+    # A crashed or force-quit app sends no signal, but its end of the pipe closes.
+    project.init(SimpleNamespace(directory=str(tmp_path / 'demo'), url=None, quiet=True))
+    process = subprocess.Popen([sys.executable, '-m', 'reshoot.desktop', '--exit-with-stdin', '--project', str(tmp_path / 'demo')],
+                               stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    try:
+        assert json.loads(process.stdout.readline())['url']
+        process.stdin.close()
+        process.wait(timeout=10)
+    finally:
+        if process.poll() is None: process.kill()
+    assert process.returncode == 0, process.stderr.read()
+
+
 def test_desktop_requires_an_explicit_project_or_new_notes_folder():
     result = subprocess.run([sys.executable, '-m', 'reshoot.desktop'], capture_output=True, text=True)
     assert result.returncode == 2 and 'Choose --project or --notes' in result.stderr

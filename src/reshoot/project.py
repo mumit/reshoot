@@ -259,7 +259,7 @@ def _export(a):
     if getattr(a, 'record', None):
         print(record(root, report, a.record, shared=selected))
     from reshoot.storage import reference
-    reference(root, {'kind': 'local-export', 'output': str(destination), 'run_ids': [report['id']]})
+    reference(root, {'kind': 'local-export', 'output': str(destination), 'files': sorted(target.name for target in targets), 'run_ids': [report['id']]})
     print('Copied locally; nothing is published.')
     if getattr(a, 'markdown', None):
         from reshoot.review import shared

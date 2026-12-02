@@ -8,96 +8,66 @@ change project files or commands.
 
 ### Added
 
-- Explicit local exports and run records register their source history for
-  retention. Copy verification catches changed media before replacing outputs;
-  export and acceptance operations hold the same cleanup lock as recording.
-  Popup demonstrations retain a blocking draft instead of silently losing the
-  additional page.
-
-- The main studio action follows a live job into **Cancel update** and disables
-  cancellation while saving. Environment credential typing is restricted to
-  off-camera setup. Existing explicit synthetic upload paths remain supported;
-  recorder-generated references use checked project-local demo files.
-
-- A local Mac packaging prototype embeds Studio, opens projects, remembers the
-  last project, saves downloads and owns its backend lifecycle. Its build bundles
-  Python, the engine, pinned Chromium and encoding libraries. Clean-machine
-  installation, signing/notarization and distribution remain unvalidated.
-
-- `reshoot chapters` builds offline searchable video documentation with checked
-  screenshots and exact timeline seeks. `reshoot release` makes a new labeled
-  before-and-after clip of the same checked beat. Both retain source references
-  and need their own review; neither accepts or publishes media.
-- `reshoot storage plan` reports usage and protected references without changes.
-  Explicit `storage prune --plan` deletes only unchanged eligible history,
-  protecting accepted runs, recent outcomes and referenced sources. Recording
-  and derivative exports hold shared locks against pruning.
-
-- `reshoot inventory demos.toml` lists explicitly configured demos, source
-  freshness, successful/accepted runs and documentation destinations without
-  recording or probing tools. Remote state stays unobserved.
-
-- `reshoot playwright task.py --out STORY.toml` exports a bounded synchronous
-  task with named steps and declared proof. The same function can run in a
-  Playwright test. Export does not verify footage; normal recording executes
-  the checks and produces the existing evidence and review artifacts.
-
-- `RESHOOT_BROWSER=playwright` selects the Chromium revision paired with the
-  pinned browser dependency. The Action offers `browser: playwright`. Doctor
-  distinguishes imported checkout source from distribution metadata and warns
-  when their versions disagree. System Chrome remains the default.
-
-- The studio header promotes the next available workflow action. Other
-  recording actions sit under **Recording options**, with the update plan.
-
-- TOML demonstrations record multiple-choice labels, explicit **Hover here**,
-  and one synthetic upload whose bytes match a file in project `demo-files/`.
-  Missing or mismatched files leave a blocking draft. Upload assets are hashed
-  and a changed file makes a proposed action draft stale.
-
-- The selected step shows editable **Intended result** beside its exact checks.
-  Comparisons separate actions, proof, presentation and observed results, name
-  changed input categories, and offer a checked-frame wipe with advisory image
-  differences. Originals and acceptance remain bound to the recorded artifacts.
-- Optional `reshoot proof check` CI policy requires an explicit acknowledgement
-  for removed checks, including initial-state checks. `proof acknowledge` writes
-  a file bound to the baseline and exact proof, without accepting any media.
-
-- `reshoot preflight PROJECT` checks the declared synthetic environment across
-  two complete previews, with explicit initial-state checks. **Demo starting
-  state** in the studio shows the outcome and starts this check. Persistent
-  demos require a reset; stateless demos declare that loading restores the data.
-- Demo authentication supports private `.auth/` state, app-origin header and
-  local-storage environment references, and off-camera `text_env` input. Missing
-  credentials and expired initial state stop before the task. `reshoot auth
-  login` saves a fresh demo login interactively. Authentication values are kept
-  out of diagnostic messages; state files are excluded from exports.
-- **Try a narrower recording view** replays the complete task in a separate
-  preview before changing the project. Inspect it, then save the view with Undo
-  support and record again. The CLI equivalent is `preview --view-size SIZE`.
-  View trials never replace the current run and cannot be accepted or exported.
-
-### Changed
-
-- Fresh zoomed browser recordings measure app text and checked-result bounds
-  through the camera at each sampled result hold, including a hint when zoom
-  clips a result. Older zoomed takes still require visual inspection.
+- The studio's main header button follows the next thing to do: update a
+  preview, make a final, review it, get files, or **Cancel update** while one
+  runs. The other recording actions are under **Recording options**.
+- Each step has an editable **Intended result** beside its exact checks.
+  Changing it keeps the checks and records a fresh preview.
+- **Try a narrower recording view**, beside a small-app-text hint, replays the
+  whole task at a new size without changing your project. Choose **Use this
+  recording view** to save it, with Undo. From the command line:
+  `reshoot preview demo/reshoot.toml --view-size SIZE`. A trial can't be
+  accepted or exported.
+- Zoomed recordings now check app text and results through the zoom, with a
+  hint when zoom cuts off a result. Older zoomed takes still need a look.
+- Demo logins: keep a saved demo login in the project's private `.auth/`
+  folder with `reshoot auth login`, or name environment variables for headers,
+  local storage and off-camera typing (`text_env` in `[[setup]]`). Missing
+  credentials and an expired login stop before the task, and their values are
+  left out of messages and exports.
+- `reshoot preflight PROJECT`, or **Check repeatability** under **Demo starting
+  state**, runs the whole task twice from the declared starting state, with
+  `[[initial]]` checks. A demo that keeps data needs `[app] reset`; one that
+  doesn't sets `[demo] stateless = true`.
+- Recording a demonstration now captures multiple choices, explicit **Hover
+  here**, and an upload of a file from the project's `demo-files/` folder. A
+  missing or changed file, or a popup window, leaves a draft to fix rather
+  than dropping the step.
+- Comparisons list action, check, intended-result, presentation and result
+  changes separately and name which recording inputs changed. **Wipe between
+  checked frames** slides between the two images; its difference figure is a
+  hint only and never changes checks or acceptance.
+- `reshoot proof check` and `proof acknowledge`, for an optional pull-request
+  step that fails when result checks are removed until someone acknowledges
+  them. See `examples/github/proof-policy.sh`.
+- `reshoot chapters` makes offline, searchable video documentation with
+  checked screenshots. `reshoot release` makes a labelled before-and-after
+  clip of one checked step. Both need their own review before sharing.
+- `reshoot inventory demos.toml` lists your demos with how current their
+  sources are, their last successful and accepted runs, and whether their
+  documentation files exist. It records nothing.
+- `reshoot storage plan` shows how much space recordings use and which runs
+  are kept and why, without changing anything. `reshoot storage prune --plan
+  FILE` then deletes only the runs that plan lists, and never the latest or
+  accepted run, recent runs, or runs an export still uses. Deleted runs can't
+  be recovered.
+- `reshoot playwright task.py --out STORY.toml` turns a Playwright task with
+  named steps and checks into a storyboard. See
+  [the guide](guide/playwright.md).
+- `RESHOOT_BROWSER=playwright`, or `browser: playwright` in the GitHub Action,
+  records with the Chromium that matches reshoot's Playwright version instead
+  of your Chrome. `reshoot doctor` warns when a checkout's version differs from
+  the installed one.
+- A Mac app prototype in `packaging/macos/` bundles the studio, engine and
+  browser. It is not signed, notarized or tested on a clean Mac.
 
 ### Fixed
 
-- Demo authentication recognizes canonical default ports and IPv6 origins.
-  Comparisons mark missing older metadata as unavailable and ignore frames
-  outside the selected recordings.
-
-- Demonstrated imports replay when the file input is hidden behind a button.
-  File hashing keeps subsequent recorded actions in order.
-- Missing or stalled Git metadata no longer blocks recording or hides projects
-  from inventory. Repository metadata is optional and time bounded.
-
-- Browser actions wait for controls that appear after loading instead of
-  immediately reporting a missing control. Readiness and input share the action's
-  timeout; deliberate cursor and typing motion do not consume that waiting time.
-  Ambiguous controls still stop the step.
+- A control that appears a moment after the page loads is waited for instead
+  of reported missing. A control that matches more than one element still
+  stops the step.
+- Recording no longer needs Git, and a slow or missing repository no longer
+  holds it up.
 
 ## 0.3.15 (2026-11-09)
 

@@ -89,7 +89,10 @@ def export(source, destination, *, size='960x540@1.5'):
     import inspect
     if inspect.iscoroutinefunction(function): raise ValueError('The first adapter supports synchronous tasks only.')
     task = Task()
-    function(task, Assertions, task.step)
+    try:
+        function(task, Assertions, task.step)
+    except TypeError as error:  # an argument the adapter does not take, such as timeout= or a positional option
+        raise ValueError(f'The Playwright adapter does not support this call: {error}. Use only the documented arguments; no output was written.') from None
     if not task.url or not task.beats or not any(beat.get('expect') for beat in task.beats):
         raise ValueError('Start with page.goto(URL), name the steps and declare at least one result check.')
     lines = [f'# Playwright task SHA-256: {hashlib.sha256(source.read_bytes()).hexdigest()}',

@@ -61,6 +61,14 @@ def test_caption_recut_is_current_but_ignored_capture_changes_are_not(tmp_path):
     assert studio.update_kind(tmp_path, config, studio.project(tmp_path)[2], run)[0] == 'preview'
 
 
+def test_rewording_an_intended_result_names_it_when_it_records_again(tmp_path):
+    config, board, edit = setup(tmp_path)
+    run = recording(tmp_path, config, board, edit)
+    studio.edit(board, {'beat': 'search', 'purpose': 'Find the saved note by one word'})
+    kind, message = studio.update_kind(tmp_path, config, studio.project(tmp_path)[2], run)
+    assert kind == 'preview' and 'intended results' in message
+
+
 @pytest.mark.parametrize('kind', ['input', 'upload'])
 def test_recut_retains_original_demo_data_and_upload_fingerprints(tmp_path, kind):
     config, board, edit = setup(tmp_path)

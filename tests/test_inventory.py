@@ -18,6 +18,9 @@ def test_explicit_inventory_is_read_only_and_distinguishes_unknown_state(tmp_pat
     manifest.write_text('schema_version=1\n[[demo]]\nproject="../outside"\n')
     with pytest.raises(ValueError, match='inside'):
         inventory.inspect(manifest)
+    manifest.write_text('schema_version=1\ndemo=[1]\n')
+    with pytest.raises(ValueError, match='needs project'):
+        inventory.inspect(manifest)
 
 
 def test_inventory_tracks_fixture_freshness_and_a_saved_baseline_without_local_media(tmp_path):

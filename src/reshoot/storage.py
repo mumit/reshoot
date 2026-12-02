@@ -4,16 +4,18 @@ import functools
 import json
 import re
 import shutil
-import uuid
 from pathlib import Path
 from reshoot import differences, review
 
 
 def reference(run_root, data):
-    """Retain source IDs for explicit derivative exports, including external destinations."""
+    """Retain source IDs for explicit derivative exports, including external destinations. A later export of the
+    same files to the same place replaces the earlier one there, so it releases that earlier source."""
+    import hashlib
     root = Path(run_root).resolve()
     if root.parent.name != 'runs': return
-    target = root.parent.parent / 'references' / (uuid.uuid4().hex + '.json')
+    key = json.dumps([data.get('kind'), data.get('output'), data.get('files')])
+    target = root.parent.parent / 'references' / (hashlib.sha256(key.encode()).hexdigest() + '.json')
     target.parent.mkdir(parents=True, exist_ok=True)
     review.write_json(target, data)
 

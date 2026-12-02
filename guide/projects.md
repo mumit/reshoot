@@ -405,8 +405,10 @@ an intended removal, run `reshoot proof acknowledge OLD NEW --ack demo/proof-ack
 and commit that file with the story change. It binds the baseline and check sets;
 another rerender with the same proof retains it, another removal invalidates it.
 No media is accepted by this command. For a failing CI step outside the optional
-comment job, adapt [proof-policy.sh](../examples/github/proof-policy.sh). It requires
-the unreleased version containing these commands; v0.3.14 does not include them.
+comment job, adapt [proof-policy.sh](../examples/github/proof-policy.sh). It needs
+a release after 0.3.15; 0.3.15 and earlier do not include these commands. The
+acknowledgement is part of the pull request, so its author can write it. To make
+someone else approve each removal, give `demo/proof-ack.json` a code owner.
 
 `reshoot compare` matches steps by ID. `reshoot accept` covers the exports,
 steps and scan, and writes `accepted/`; accept again if a file changes or the
@@ -481,7 +483,10 @@ bundle or clip before sharing. Source acceptance does not accept this derivative
 For a clip, run `reshoot check comparison.mp4 --review review` inside its output
 folder, inspect the sheets and watch the whole video. Nothing is published.
 Both commands register their source runs under the project's local
-`takes/references/`, even when the output goes elsewhere.
+`takes/references/`, even when the output goes elsewhere. Exporting the same
+files to the same folder again releases the run exported there before. If you
+delete an output, delete the file in `takes/references/` whose `output` names
+it, so its runs can be cleaned up.
 
 ## Recording storage
 

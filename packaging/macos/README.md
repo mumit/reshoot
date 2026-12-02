@@ -36,7 +36,7 @@ Validate the prototype by moving the `.app` to another directory, launching with
 a Finder-like PATH and isolated HOME, opening the notes project, editing a
 caption, updating the preview, playing the MP4/GIF, downloading the exact output,
 quitting and reopening. Check that no managed browser, app server or rendering
-job survives exit. Then repeat on a separate Mac without development tools.
+job survives exit, including Force Quit during an update. Then repeat on a separate Mac without development tools.
 The local relocation test is useful evidence but does not replace that final
 clean-machine check.
 

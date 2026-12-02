@@ -27,6 +27,10 @@ def test_auth_resolves_without_leaking_values(tmp_path, monkeypatch):
              'setup': [{'type': 'type', 'target': {'css': '#password'}, 'text_env': 'DEMO_PASSWORD'}]}
     assert auth.context_options(board, tmp_path) == {}  # headers are scoped by routing
     assert auth.public_error('failed: synthetic-test-secret', board) == 'failed: [demo credential]'
+    monkeypatch.setenv('DEMO_PASSWORD', 'demo')
+    assert auth.public_error('demonstration failed: password demo was refused', board) == 'demonstration failed: password [demo credential] was refused'
+    assert auth.public_error('failed: xsynthetic-test-secretx', board) == 'failed: x[demo credential]x'
+    monkeypatch.delenv('DEMO_PASSWORD')
     with pytest.raises(ValueError, match='DEMO_PASSWORD'):
         auth.environment('DEMO_PASSWORD')
     private = tmp_path / '.auth'; private.mkdir()
@@ -166,6 +170,20 @@ def test_notes_preflight_runs_twice_and_retains_current_report(tmp_path):
     assert all(row['checks'] == 3 and row['status'] == 'passed' for row in result['runs'])
     assert preflight.latest(tmp_path)['stale'] is False
     assert all(report['review_status'] != 'completed' for _, report in review.runs(tmp_path))
+
+
+@pytest.mark.parametrize('outcome, message', [
+    ('exit', r'attempt 1 stopped before recording\. See takes/preflight/\w+/attempt-1\.log'),
+    ('timeout', r'took longer than 630 s\. Raise timeout in reshoot\.toml'),
+])
+def test_preflight_explains_a_preview_that_never_recorded(tmp_path, outcome, message):
+    import re, subprocess
+    project.init(SimpleNamespace(directory=str(tmp_path), url=None, quiet=True))
+    def execute(command, timeout, **_):
+        if outcome == 'timeout': raise subprocess.TimeoutExpired(command, timeout)
+        return SimpleNamespace(returncode=2)
+    result = preflight.check(tmp_path, execute=execute)
+    assert not result['ok'] and re.search(message, result['errors'][0]), result['errors']
 
 
 @pytest.mark.browser

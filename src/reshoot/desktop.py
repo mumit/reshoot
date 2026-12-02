@@ -8,7 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 
-def serve(project):
+def serve(project, exit_with_stdin=False):
     from reshoot import studio
     server, url, _ = studio.server(SimpleNamespace(project=str(project), port=None))
     stopping = threading.Event()
@@ -17,6 +17,10 @@ def serve(project):
         stopping.set()
         threading.Thread(target=server.shutdown, daemon=True).start()
     previous = {sig: signal.signal(sig, stop) for sig in (signal.SIGINT, signal.SIGTERM)}
+    if exit_with_stdin:
+        # The app holds the other end. If it crashes or is force-quit, the pipe closes and the backend stops its job.
+        import sys
+        threading.Thread(target=lambda: (sys.stdin.buffer.read(), stop()), daemon=True).start()
     print(json.dumps({'schema_version': 1, 'url': url}), flush=True)
     try:
         server.serve_forever(poll_interval=.1)
@@ -34,12 +38,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--project', help='existing project folder or reshoot.toml')
     parser.add_argument('--notes', help='new synthetic notes project folder')
+    parser.add_argument('--exit-with-stdin', action='store_true', help='stop when standard input closes, as when the app exits')
     args = parser.parse_args()
     if bool(args.project) == bool(args.notes): parser.error('Choose --project or --notes.')
     if args.notes:
         from reshoot.project import init
         init(SimpleNamespace(directory=args.notes, url=None, quiet=True))
-    serve(Path(args.project or args.notes).resolve())
+    serve(Path(args.project or args.notes).resolve(), args.exit_with_stdin)
 
 
 if __name__ == '__main__': main()

@@ -115,3 +115,28 @@ def test_standard_local_export_registers_a_source_and_detects_copy_changes(tmp_p
     with pytest.raises(ValueError, match='changed during copying'):
         project.export(args)
     assert not list((tmp_path / 'changed-copy').iterdir())
+
+
+def test_exporting_the_same_files_to_the_same_place_releases_the_earlier_source(tmp_path):
+    from reshoot import project
+    old, new = output_run(tmp_path, 1, 'blue'), output_run(tmp_path, 2, 'red')
+    args = SimpleNamespace(run_path=str(old[0]), directory=str(tmp_path / 'docs'), file=None, record=None, replace=True)
+    assert project.export(args) == 0
+    assert old[1]['id'] not in storage.inspect(tmp_path, keep=1)['candidates']
+    args.run_path = str(new[0])
+    assert project.export(args) == 0
+    assert storage.inspect(tmp_path, keep=1)['candidates'] == [old[1]['id']]
+    # A different place keeps its own source.
+    args.run_path, args.directory = str(old[0]), str(tmp_path / 'elsewhere')
+    assert project.export(args) == 0
+    assert not storage.inspect(tmp_path, keep=1)['candidates']
+
+
+def test_a_failed_clip_encoding_explains_itself_and_leaves_no_output(tmp_path, monkeypatch):
+    old, new = output_run(tmp_path, 1, 'blue'), output_run(tmp_path, 2, 'red')
+    def broken(command, **_):
+        raise subprocess.CalledProcessError(1, command, stderr='Synthetic encoder line\nUnknown encoder libx264\n')
+    monkeypatch.setattr(release.subprocess, 'run', broken)
+    with pytest.raises(ValueError, match='ffmpeg could not make the clip: Unknown encoder libx264'):
+        release.build(old[0], new[0], 'notes/result', tmp_path / 'clip')
+    assert not (tmp_path / 'clip').exists()

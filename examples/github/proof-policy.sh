@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Optional failing step after recording, before commenting. Requires the reshoot
-# version containing `proof check` (unreleased); do not enable on v0.3.14.
+# version containing `proof check`, a release after 0.3.15; 0.3.15 and earlier lack it.
 # env: BASE = trusted base ref, CURRENT = new run folder, PROJECT = demo folder.
 # Example workflow step: run: bash examples/github/proof-policy.sh
 # Keep this outside any `continue-on-error` comment step.

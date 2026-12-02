@@ -9,6 +9,8 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKDownlo
     var outputData = Data()
     var origin: URL?
     var quitting = false
+    var replied = false
+    var input: Pipe?
     var opened = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -57,7 +59,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKDownlo
         guard let resources = Bundle.main.resourceURL else { return }
         let process = Process(); let output = Pipe(); let errors = Pipe()
         process.executableURL = resources.appendingPathComponent("python/bin/python3")
-        process.arguments = ["-m", "reshoot.desktop", notes ? "--notes" : "--project", project.path]
+        process.arguments = ["-m", "reshoot.desktop", "--exit-with-stdin", notes ? "--notes" : "--project", project.path]
         var env = ProcessInfo.processInfo.environment
         env["PYTHONHOME"] = resources.appendingPathComponent("python").path
         env["PYTHONPATH"] = resources.appendingPathComponent("site").path
@@ -67,7 +69,9 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKDownlo
         guard let browser = build?["browser_executable"] as? String else { message("Missing bundled browser", "Build the complete prototype before opening it."); return }
         env["RESHOOT_CHROME"] = resources.appendingPathComponent(browser).path
         env["RESHOOT_NO_GIT"] = "1"; env["PYTHONUNBUFFERED"] = "1"
-        process.environment = env; process.standardOutput = output; process.standardError = errors
+        // The engine stops when this pipe closes, which also happens if the app crashes or is force-quit.
+        let input = Pipe(); self.input = input
+        process.environment = env; process.standardInput = input; process.standardOutput = output; process.standardError = errors
         errors.fileHandleForReading.readabilityHandler = { handle in
             let bytes = handle.availableData
             DispatchQueue.main.async { self.log.append(bytes); if self.log.count > 12000 { self.log = self.log.suffix(12000) } }
@@ -86,7 +90,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKDownlo
         }
         process.terminationHandler = { _ in DispatchQueue.main.async {
             output.fileHandleForReading.readabilityHandler = nil; errors.fileHandleForReading.readabilityHandler = nil; self.engine = nil
-            if self.quitting { NSApp.reply(toApplicationShouldTerminate: true) }
+            if self.quitting { self.finishQuitting() }
             else { self.message("Studio stopped", String(data: self.log, encoding: .utf8) ?? "Reopen the project to continue.") }
         } }
         do { try process.run(); engine = process }
@@ -94,7 +98,14 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKDownlo
     }
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard let process = engine, process.isRunning else { return .terminateNow }
-        quitting = true; process.interrupt(); return .terminateLater
+        quitting = true; process.interrupt()
+        // The engine waits up to 30 s for a job to stop. Past that, quit anyway: closing its input stops it too.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 45) { self.finishQuitting() }
+        return .terminateLater
+    }
+    func finishQuitting() {
+        guard !replied else { return }
+        replied = true; NSApp.reply(toApplicationShouldTerminate: true)
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {

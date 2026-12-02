@@ -118,11 +118,11 @@ def references(board):
 
 
 def public_error(text, board):
-    names = references(board)
-    for name in sorted(names, key=lambda key: len(os.environ.get(key, '')), reverse=True):
-        if value := os.environ.get(name):
-            text = text.replace(value, '[demo credential]')
-    return text
+    values = sorted({os.environ[name] for name in references(board) if os.environ.get(name)}, key=len, reverse=True)
+    # A long value is hidden wherever it appears. A short one, such as "1" or "demo", only where it stands alone, so
+    # ordinary words and numbers stay readable. One pass, so a value is never found inside the placeholder.
+    patterns = [re.escape(value) if len(value) >= 8 else r'(?<![A-Za-z0-9])' + re.escape(value) + r'(?![A-Za-z0-9])' for value in values]
+    return re.sub('|'.join(patterns), '[demo credential]', text) if patterns else text
 
 
 def login(args):

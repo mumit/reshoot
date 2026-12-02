@@ -54,6 +54,7 @@ def main(args):
         ack = json.loads(path.read_text())
     except (ValueError, OSError):
         ack = {}
+    if not isinstance(ack, dict): ack = {}
     passed = not result['removed'] or (ack.get('acknowledged') is True and ack.get('token') == result['token'])
     result.update(ok=passed, acknowledged=bool(result['removed'] and passed))
     if args.json:

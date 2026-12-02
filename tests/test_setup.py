@@ -102,6 +102,25 @@ def test_scan_disabled_does_not_require_or_probe_ocr(tmp_path, monkeypatch):
     assert report['scan_probe'] == 'not run'
 
 
+def test_doctor_still_reports_tools_when_a_storyboard_has_a_typo(tmp_path, monkeypatch):
+    project.init(SimpleNamespace(directory=str(tmp_path), url=None, quiet=True))
+    board = tmp_path / 'storyboard.toml'
+    board.write_text(board.read_text().replace('[[beat]]', '[[beat]]\nbogus = 1', 1))
+    monkeypatch.setattr(setup, 'text_probe', lambda engine: None)
+    monkeypatch.setattr(setup, 'video_probe', lambda: None)
+    monkeypatch.setattr(setup, 'browser_probe', lambda: None)
+    report = setup.inspect(tmp_path / 'reshoot.toml', versions=False)
+    assert {'ffmpeg', 'chrome'} <= {row['id'] for row in report['checks']}
+
+
+def test_installation_without_distribution_metadata_reports_the_checkout(monkeypatch):
+    import importlib.metadata
+    def missing(name): raise importlib.metadata.PackageNotFoundError(name)
+    monkeypatch.setattr(importlib.metadata, 'distribution', missing)
+    result = setup.installation()
+    assert result['distribution_version'] is None and result['version_mismatch'] is False
+
+
 def test_probe_failure_blocks_readiness_and_does_not_switch_ocr(tmp_path, monkeypatch):
     project.init(SimpleNamespace(directory=str(tmp_path), url=None, quiet=True))
     config = tmp_path / 'reshoot.toml'

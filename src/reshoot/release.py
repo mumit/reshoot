@@ -52,7 +52,13 @@ def build(previous, current, beat, destination, seconds=None):
         filters += ['[label0][label1]hstack=inputs=2,format=yuv420p[out]']
         output = stage / 'comparison.mp4'
         command += ['-filter_complex', ';'.join(filters), '-map', '[out]', '-an', '-t', str(duration), '-c:v', 'libx264', '-threads', '2', '-movflags', '+faststart', str(output)]
-        subprocess.run(command, check=True, capture_output=True, timeout=180)
+        try:
+            subprocess.run(command, check=True, capture_output=True, text=True, timeout=180)
+        except subprocess.TimeoutExpired:
+            raise ValueError('ffmpeg took longer than 180 s to make the clip. Choose a shorter step and try again.') from None
+        except subprocess.CalledProcessError as error:
+            detail = (error.stderr or '').strip().splitlines()[-1:] or ['no message']
+            raise ValueError(f'ffmpeg could not make the clip: {detail[0]}') from None
         manifest = {'schema_version': 1, 'kind': 'release-comparison', 'beat': beat, 'sources': sides,
                     'seconds': duration, 'audio': 'silent', 'shorter_side': 'holds its last frame',
                     'review_status': 'pending', 'scan_status': 'not_run', 'files': [{'path': output.name, 'sha256': digest(output)}]}

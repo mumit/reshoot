@@ -195,6 +195,16 @@ value = "abc"''')
     assert result.value.code == 0
 
 
+def test_rec_keeps_two_single_dropdown_choices_apart_and_merges_multiple_picks():
+    from reshoot import rec
+    single = rec.steps_from([(0, {'kind': 'select', 'where': ['css', '#label'], 'option': 'bug'}),
+                             (1, {'kind': 'select', 'where': ['css', '#label'], 'option': 'feature'})])
+    assert [step.get('option') for step in single] == ['bug', 'feature']
+    multiple = rec.steps_from([(0, {'kind': 'select', 'where': ['css', '#labels'], 'options': ['bug']}),
+                               (1, {'kind': 'select', 'where': ['css', '#labels'], 'options': ['bug', 'feature']})])
+    assert [step.get('options') for step in multiple] == [['bug', 'feature']]
+
+
 def test_rec_toml_writes_dropdown_choices_as_select_actions(tmp_path):
     from reshoot import rec
     path = tmp_path / 'recorded.toml'

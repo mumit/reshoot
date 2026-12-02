@@ -69,7 +69,10 @@ def inspect(config=None, probe=False, versions=True):
                 path = Path(config).resolve().parent / take.get('web', '')
                 if path.suffix != '.toml' or not path.is_file():
                     continue
-                board = story.load(path)
+                try:
+                    board = story.load(path)
+                except (ValueError, OSError):
+                    continue  # recording reports the storyboard's own error; the tool checks still run
                 if not board.get('auth') and not auth.references(board):
                     continue
                 detail = ''
@@ -149,9 +152,12 @@ def inspect(config=None, probe=False, versions=True):
 
 def installation():
     """Report imported source separately from installed package metadata."""
-    from importlib.metadata import distribution
+    from importlib.metadata import PackageNotFoundError, distribution
     from reshoot.safety import describe
-    package = distribution('reshoot')
+    try:
+        package = distribution('reshoot')
+    except PackageNotFoundError:  # imported from a checkout that was never installed
+        package = None
     root = Path(__file__).resolve().parents[2]
     source = root / 'pyproject.toml'
     source_version = None
@@ -159,13 +165,13 @@ def installation():
         import tomllib
         source_version = tomllib.loads(source.read_text()).get('project', {}).get('version')
     try:
-        direct = json.loads(package.read_text('direct_url.json') or '{}')
+        direct = json.loads(package and package.read_text('direct_url.json') or '{}')
     except ValueError:
         direct = {}
     return {'imported_source': describe(str(Path(__file__).resolve().parent)),
-            'distribution_version': package.version, 'checkout_version': source_version,
+            'distribution_version': package and package.version, 'checkout_version': source_version,
             'editable': direct.get('dir_info', {}).get('editable', False),
-            'version_mismatch': bool(source_version and source_version != package.version)}
+            'version_mismatch': bool(source_version and package and source_version != package.version)}
 
 
 def video_probe():

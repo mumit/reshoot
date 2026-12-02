@@ -306,7 +306,7 @@ def update_kind(folder, config, take, run):
         return 'preview', 'Recording the first preview.'
     root, report = run
     if capture_changes(config, run):
-        return 'preview', 'The task, timing, narration or demo data changed; recording a fresh preview.'
+        return 'preview', 'The task, timing, intended results, narration or demo data changed; recording a fresh preview.'
     shoot, _ = read(config)
     capture_config = {k: v for k, v in shoot.items() if k in ('app', 'take', 'inputs')}
     if report.get('inputs', {}).get('recording_config_sha256') != hashlib.sha256(json.dumps(capture_config, sort_keys=True).encode()).hexdigest():
@@ -327,7 +327,7 @@ def update_kind(folder, config, take, run):
     beats = {b['id']: b for b in meta['beats']}
     if list(beats) != [b['id'] for b in board['beat']] or any(
             recorded_as(b, rows.get(b['id'])) != beats[b['id']].get('definition_sha256') for b in board['beat']):
-        return 'preview', 'Actions, checks or timing changed; recording a new preview.'
+        return 'preview', 'Actions, checks, intended results or timing changed; recording a new preview.'
     original = meta.get('recording_settings_sha256')
     settings = story.recording_settings(board)
     if original != hashlib.sha256(json.dumps(settings, sort_keys=True).encode()).hexdigest():

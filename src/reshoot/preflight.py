@@ -71,6 +71,9 @@ def check(project, execute=None):
                 done = execute(reshoot('preview', str(path)), cwd=folder,
                                stdout=output, stderr=subprocess.STDOUT, timeout=data.get('timeout', 600) + 30)
             fresh = [(run, report) for run, report in review.runs(folder) if report['id'] not in before]
+            log = (root / f'attempt-{attempt}.log').relative_to(folder)
+            if not fresh and done.returncode:
+                raise ValueError(f'Preflight attempt {attempt} stopped before recording. See {log} for the error, fix it, then run preflight again.')
             if len(fresh) != 1:
                 raise ValueError('Could not identify exactly one new preflight run. Avoid concurrent recordings and try again.')
             run, report = review.read(fresh[0][0])
@@ -88,6 +91,7 @@ def check(project, execute=None):
     except (ValueError, OSError, subprocess.SubprocessError) as error:
         if isinstance(error, subprocess.TimeoutExpired):
             result['stage'] = 'timeout'
+            error = f'A preview took longer than {error.timeout:g} s. Raise timeout in reshoot.toml if the task needs longer, or see the attempt log in {root.relative_to(folder)}.'
         result['errors'].append(auth.public_error(str(error), board))
     finally:
         result.update(seconds=round(time.monotonic() - started, 2), finished_at=datetime.now(timezone.utc).isoformat())

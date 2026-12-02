@@ -45,7 +45,8 @@
         const article = node('article', null, 'compare-beat'); article.dataset.beat = row.beat;
         // take/type-search-notes reads "Type search notes"
         const words = row.beat.split('/').pop().replace(/[-_]+/g, ' ');
-        article.append(node('h3', words.charAt(0).toUpperCase() + words.slice(1)));
+        const title = words.charAt(0).toUpperCase() + words.slice(1);
+        article.append(node('h3', title));
         const flags = [];
         if (row.change === 'added') flags.push('Added step');
         if (row.change === 'removed') flags.push('Removed step');
@@ -97,6 +98,7 @@
           }
           const label = node('label', 'Current frame revealed (%) '), range = node('input');
           range.type = 'range'; range.min = '0'; range.max = '100'; range.value = '50';
+          range.setAttribute('aria-label', `Current frame revealed (%): ${title}`);  // one slider per step, each named for it
           const reveal = () => stage.lastChild.style.clipPath = `inset(0 ${100 - +range.value}% 0 0)`;
           range.addEventListener('input', reveal); reveal(); label.append(range);
           detail.append(summary, stage, label, node('p', `Advisory image difference: ${(row.visual.changed_fraction * 100).toFixed(1)}% of thumbnail pixels. ${row.visual.scope}`, 'hint'));

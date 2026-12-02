@@ -15,7 +15,7 @@ def inspect(manifest):
         raise ValueError('Inventory needs schema_version = 1 and at most 100 [[demo]] entries.')
     result = []
     for item in data['demo']:
-        if set(item) - {'project', 'documentation'} or not isinstance(item.get('project'), str):
+        if not isinstance(item, dict) or set(item) - {'project', 'documentation'} or not isinstance(item.get('project'), str):
             raise ValueError('Each inventory demo needs project and optional documentation paths.')
         docs = item.get('documentation', [])
         if not isinstance(docs, list) or any(not isinstance(name, str) for name in docs):

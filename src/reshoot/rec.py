@@ -87,9 +87,10 @@ def steps_from(calls, include_tab=False):
         elif kind == "click":
             steps.append(dict(start=t, verb="click", where=ev["where"], label=ev.get('label'), fallbacks=alternatives))
         elif kind in ("select", "check", "upload", "hover"):
-            if kind == 'select' and last and last['verb'] == 'select' and last['where'] == ev['where']:
-                last.pop('option', None); last.pop('options', None)
-                last.update({'options': ev['options']} if 'options' in ev else {'option': ev['option']})
+            # A multiple-choice list sends its whole selection after each pick, so the latest replaces the earlier ones.
+            # Two choices in a single dropdown are separate steps, each with its own result.
+            if kind == 'select' and 'options' in ev and last and last['verb'] == 'select' and 'options' in last and last['where'] == ev['where']:
+                last['options'] = ev['options']
                 continue
             changes = []
             if last and last["verb"] == "click" and last["where"] == ev["where"]:

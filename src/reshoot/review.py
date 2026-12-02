@@ -561,8 +561,9 @@ def summary(result, report, root):
     counts = {}
     for row in result['beats']:
         counts[row['change']] = counts.get(row['change'], 0) + 1
-    def yes(value):
-        return 'unavailable' if value is None else 'changed' if value else 'same'
+    def yes(value, row):
+        # An added or removed step has nothing to compare with; a kept step without the metadata is unavailable.
+        return ('' if row['change'] != 'matched' else 'unavailable') if value is None else 'changed' if value else 'same'
     status, count = report.get('expectations_status', 'unverified'), report.get('expectations_count', 0)
     checks = f'{count} of {count} passed' if status == 'passed' and count else status
     found = findings(flags)
@@ -583,8 +584,8 @@ def summary(result, report, root):
     for row in result['beats']:
         delta = row['duration_delta']
         lines.append(f"| {shown_step(row['beat'], result['beats'])} | " + ('' if same else f"{KEPT.get(row['change'], row['change'])} | ")
-                     + f"{yes(row['definition_changed'])} | "
-                     f"{'' if delta is None else f'{delta:+.2f} s' if abs(delta) >= .005 else '0'} | {yes(row['evidence_changed'])} | {yes(row['results_changed'])} |")
+                     + f"{yes(row['definition_changed'], row)} | "
+                     f"{'' if delta is None else f'{delta:+.2f} s' if abs(delta) >= .005 else '0'} | {yes(row['evidence_changed'], row)} | {yes(row['results_changed'], row)} |")
     changed = [(row, kind, words) for row in result['beats'] if row.get('checks_changed')
                for kind in ('removed', 'added') for words in row['checks_changed'][kind]]
     if changed:
